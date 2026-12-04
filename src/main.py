@@ -1,7 +1,7 @@
 """Lab 0x07 application: line following plus BNO055 lane change and stop bar."""
 from pyb import Pin, Timer
 import cotask
-from closedloop import ClosedLoop
+from ClosedLoop import ClosedLoop
 from encoder import Encoder
 from imu import BNO055
 from linesensor import LineSensor
@@ -25,7 +25,7 @@ IMU_MOUNTING = "BNO055 flat, +Z up, connector toward rear"
 def wheel_mailbox(label, system):
     return {"label": label, "system": system, "request": False, "active": False,
             "data_ready": False, "sample_count": 0, "completion": "IDLE", "data": None,
-            "mode": "P", "duty_cycle": 20.0, "velocity_setpoint": 3.0, "kp": 0.70,
+            "mode": "P", "duty_cycle": 20.0, "velocity_setpoint": 3.0, "kp": 0.70, "ki_s": 0.01, "use_observer": True, # disable integral action and switch controller feedback back to encoder-difference velocity
             "line_following": False, "line_setpoint_rad_s": 0.0,
             "measured_velocity_rad_s": 0.0}
 
@@ -41,14 +41,14 @@ def line_mailbox(system):
             # This Romi's verified motor/IMU conventions require -1 for a
             # physical left lane departure; change to +1 for a right change.
             "lane_direction": -1,
-            "lane_spacing_m": 0.200,
+            "lane_spacing_m": 0.200, # distance at which romi switches lanes
             "departure_delay_ms": 2500,
             "maneuver_timeout_ms": 12000,
             "turn_base_speed_rad_s": 4.0,
             # Conservative first lane-change turn; increase only after the
             # target line is acquired reliably.
             "yaw_rate_setpoint_rad_s": 0.35,
-            "yaw_rate_kp": 1.5,
+            "yaw_rate_kp": 1.2,
             "wheel_radius_m": 0.035,
             "white_total_threshold": 0.05,
             "target_line_total_threshold": 0.10,
@@ -109,7 +109,8 @@ def main():
     # Configure the sensor and alternate I2C2 pins before constructing the
     # motors: BNO055 setup briefly releases I2C2's default PB10/PB11 pins.
     sensor = prepare_sensor()
-    imu = prepare_imu()
+    #imu = prepare_imu()
+    imu = None 
 
     # Motors: left PWM D7/PA8, DIR PB5, nSLEEP PB10; right PWM D2/PA10,
     # DIR PB4, nSLEEP D3/PB3. Encoders: left PC6/PC7; right PB6/PB7.
@@ -141,6 +142,10 @@ def main():
         left_task.disable_motor()
         right_task.disable_motor()
         print("Motors disabled.")
+        # profile output 
+        for priority_group in cotask.task_list.pri_list:
+            for task in priority_group[2:]:
+                print(task)
 
 
 if __name__ == "__main__":

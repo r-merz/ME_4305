@@ -12,7 +12,7 @@ class TaskUser:
 
     def print_menu(self):
         print("\n[o] open-loop  [c] P velocity  [d] duty  [s] setpoint  [p] wheel Kp")
-        print("[l]/[r] wheel test  [b] line base speed  [k] line Kp  [f] Lab 6 follow-line test")
+        print("[l]/[r] wheel test  [t] Lab 9 two-wheel test  [b] line base speed  [k] line Kp")
         print("[g] Lab 7 left lane change [x] stop line following  [h] help  [e] safe exit")
 
     def _set_value(self, value):
@@ -59,6 +59,12 @@ class TaskUser:
             self.left["request"] = True
         elif character == "r" and not self.line["active"]:
             self.right["request"] = True
+        ## two wheel test 
+        elif character == "t" and not self.line["active"]:
+            self.left["request"] = True
+            self.right["request"] = True
+            self.system["two_wheel_test"] = True 
+            print("Lab 9 two-wheel baseline test requested")
         elif character == "f":
             self.line["request"] = True
             print("Line-following test requested")
@@ -76,8 +82,18 @@ class TaskUser:
 
     def run(self):
         while True:
-            self._emit_data(self.left)
-            self._emit_data(self.right)
+            # self._emit_data(self.left)
+            # self._emit_data(self.right)
+            # self._emit_data(self.line)
+            if self.system.get("two_wheel_test", False):
+                if self.left["data_ready"] and self.right["data_ready"]:
+                    self._emit_data(self.left)
+                    self._emit_data(self.right)
+                    self.system["two_wheel_test"] = False
+            else:
+                self._emit_data(self.left)
+                self._emit_data(self.right)
+
             self._emit_data(self.line)
             if self.vcp.any():
                 raw = self.vcp.read(1)
