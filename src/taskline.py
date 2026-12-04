@@ -127,6 +127,7 @@ class TaskLine:
         self.left["line_following"] = True
         self.right["line_following"] = True
         self.state = LANE_FOLLOW_START if lane_change else LINE_TEST
+        #print("DEBUG: line task started, state =", self.state)
 
     def _set_wheels(self, left_speed, right_speed):
         self.current_left = clamp(left_speed, -self.max_speed, self.max_speed)
@@ -217,14 +218,21 @@ class TaskLine:
             if self.box["system"]["shutdown"]:
                 self._stop_wheels()
                 self.state = WAIT
+            elif self.box["stop_requested"]:
+                self.box["stop_requested"] = False
+                self.box["request"] = False
+                self.box["lane_request"] = False
+
+                if self.state != WAIT:
+                    self._finish("TEST_ABORTED")
+                else:
+                    self._stop_wheels()
+
             elif self.state == WAIT:
                 if self.box["lane_request"]:
                     self._start(now, True)
                 elif self.box["request"]:
                     self._start(now, False)
-            elif self.box["stop_requested"]:
-                self.box["stop_requested"] = False
-                self._finish("TEST_ABORTED")
             else:
                 try:
                     centroid, total_weight = self.sensor.centroid_mm()

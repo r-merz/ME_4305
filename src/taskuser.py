@@ -8,6 +8,12 @@ class TaskUser:
         self.vcp = UART(2, 115_200)
         self.pending = None
         self.numeric = ""
+
+        self.log_box = None
+        self.log_index = 0
+        self.log_headers = None
+
+        self.two_wheel_draining = False 
         self.print_menu()
 
     def print_menu(self):
@@ -30,19 +36,57 @@ class TaskUser:
         self.pending, self.numeric = None, ""
 
     def _emit_data(self, box):
-        if not box["data_ready"]:
+        """Print at most one data row per call."""
+        if self.log_box is None:
+            if not box["data_ready"]:
+                return
+
+            if box["data"] is None:
+                print("# completion={}".format(box["completion"]))
+                box["data_ready"] = False
+                return
+
+            self.log_box = box
+            self.log_index = 0
+            self.log_headers = tuple(box["data"].keys())
+
+            print("# completion={}".format(box["completion"]))
+            print("# mode={}".format(box.get("mode", "LINE")))
+            print(",".join(self.log_headers))
             return
-        box["data_ready"] = False
-        data, count = box["data"], box["sample_count"]
-        print("# completion={}".format(box["completion"]))
-        print("# mode={}".format(box.get("mode", "LINE")))
-        headers = tuple(data.keys())
-        print(",".join(headers))
-        for index in range(count):
-            print(",".join("{:.7g}".format(data[key][index]) for key in headers))
-        print(box["completion"])
+
+        # Finish the current log before starting another one.
+        if self.log_box is not box:
+            return
+
+        if self.log_index < box["sample_count"]:
+            data = box["data"]
+            print(",".join(
+                "{:.7g}".format(data[key][self.log_index])
+                for key in self.log_headers
+            ))
+            self.log_index += 1
+        else:
+            print(box["completion"])
+            box["data_ready"] = False
+            self.log_box = None
+            self.log_headers = None
 
     def _command(self, character):
+        if (character in "l r t f g".split() and
+                (self.log_box is not None or
+                 self.left["data_ready"] or
+                 self.right["data_ready"] or
+                 self.line["data_ready"])):
+            print("Wait for log output to finish before starting a test.")
+            return
+        if (character in ("l", "r", "t", "f", "g") and
+                (self.left["active"] or self.right["active"] or
+                 self.left["request"] or self.right["request"] or
+                 self.line["active"] or self.line["request"] or
+                 self.line["lane_request"])):
+            print("A test is already active or pending.")
+            return
         prompts = {"d": "Enter duty cycle [%]:", "s": "Enter velocity setpoint [rad/s]:",
                    "p": "Enter wheel Kp [V/(rad/s)]:", "b": "Enter line base speed [rad/s]:",
                    "k": "Enter line Kp [(rad/s)/mm]:"}
@@ -72,8 +116,14 @@ class TaskUser:
             if not self.line["active"]: 
                 self.line["lane_request"] = True 
                 print("Lane-changed maneuver requested")
+        elif character in "012345678":
+            self.system["mission_request"] = int(character)
+            print("Mission command {} received (test only; no motion).".format(character))
         elif character == "x":
             self.line["stop_requested"] = True
+            self.system["mission_stop_requested"] = True
+            self.system["shutdown"] = True
+            ##print("Stop requested; shutting down.")
         elif character == "h":
             self.print_menu()
         elif character == "e":
@@ -82,32 +132,48 @@ class TaskUser:
 
     def run(self):
         while True:
-            # self._emit_data(self.left)
-            # self._emit_data(self.right)
-            # self._emit_data(self.line)
-            if self.system.get("two_wheel_test", False):
-                if self.left["data_ready"] and self.right["data_ready"]:
-                    self._emit_data(self.left)
-                    self._emit_data(self.right)
-                    self.system["two_wheel_test"] = False
-            else:
-                self._emit_data(self.left)
-                self._emit_data(self.right)
-
-            self._emit_data(self.line)
             if self.vcp.any():
                 raw = self.vcp.read(1)
                 if raw:
                     char = raw.decode().lower()
-                    if self.pending:
+
+                    if char in ("x", "e"):
+                        self.pending = None
+                        self.numeric = ""
+                        self._command(char)
+                        yield 0
+                        continue
+
+                    elif self.pending:
                         if char in "\r\n":
                             try:
                                 self._set_value(float(self.numeric))
                             except ValueError:
                                 print("Invalid number; try again.")
                                 self.numeric = ""
-                        elif char in "0123456789.-+e":
+                        elif char in "0123456789.-+":
                             self.numeric += char
+
                     else:
                         self._command(char)
+                        
+            # self._emit_data(self.left)
+            # self._emit_data(self.right)
+            # self._emit_data(self.line)
+            if self.system.get("two_wheel_test", False):
+                if (self.two_wheel_draining or
+                        (self.left["data_ready"] and self.right["data_ready"])):
+                    self.two_wheel_draining = True
+                    self._emit_data(self.left)
+                    self._emit_data(self.right)
+
+                    if not self.left["data_ready"] and not self.right["data_ready"]:
+                        self.system["two_wheel_test"] = False
+                        self.two_wheel_draining = False
+            else:
+                self._emit_data(self.left)
+                self._emit_data(self.right)
+
+            self._emit_data(self.line)
+            
             yield 0

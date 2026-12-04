@@ -41,6 +41,13 @@ class TaskMotor:
 
         self.observer_velocity_log = None 
 
+        # Diagnostic: time between FOLLOW control updates, in microseconds.
+        self.follow_last_us = None
+        self.follow_max_gap_us = 0
+        self.follow_update_count = 0
+        self.follow_gaps_over_10ms = 0 
+
+
     def _allocate_test_log(self):
         """Allocate the finite wheel-test log only when that test is requested."""
         gc.collect()
@@ -121,6 +128,12 @@ class TaskMotor:
         self.state = WAIT
 
     def _start_following(self):
+
+        self.follow_last_us = None
+        self.follow_max_gap_us = 0
+        self.follow_update_count = 0
+        self.follow_gaps_over_10ms = 0 
+
         self.controller.kp = self.mailbox["kp"]
         self.controller.ki_s = self.mailbox["ki_s"]
         self.controller.v_min, self.controller.v_max = -self.supply_voltage, self.supply_voltage
@@ -153,6 +166,16 @@ class TaskMotor:
                     self.disable_motor()
                     self.state = WAIT
                 else:
+                    now_us = utime.ticks_us()
+                    if self.follow_last_us is not None:
+                        gap_us = utime.ticks_diff(now_us, self.follow_last_us)
+                        if gap_us > self.follow_max_gap_us:
+                            self.follow_max_gap_us = gap_us
+                        if gap_us > 10000: 
+                            self.follow_gaps_over_10ms += 1
+                    self.follow_last_us = now_us
+                    self.follow_update_count += 1
+
                     self._control(self.mailbox["line_setpoint_rad_s"])
             else:  # finite Lab 0x05 response capture
                 elapsed = utime.ticks_diff(now, self.started_ms)

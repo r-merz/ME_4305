@@ -9,6 +9,8 @@ from motor import MotorDriver
 from taskline import TaskLine
 from taskmotor import TaskMotor
 from taskuser import TaskUser
+from taskmission import TaskMission
+
 
 BATTERY_VOLTAGE = 9.0  # Replace with a measured value before powered tests.
 MOTOR_PERIOD_MS = 5
@@ -18,7 +20,7 @@ USER_PERIOD_MS = 10
 # With the installed orientation, a physical left turn prints a negative raw
 # gyro Z rate. Keep that convention so it agrees with this Romi's wheel-turn
 # convention (lane_direction=-1 below is a physical left departure).
-IMU_YAW_SIGN = 1
+IMU_YAW_SIGN = -1
 IMU_MOUNTING = "BNO055 flat, +Z up, connector toward rear"
 
 
@@ -109,8 +111,8 @@ def main():
     # Configure the sensor and alternate I2C2 pins before constructing the
     # motors: BNO055 setup briefly releases I2C2's default PB10/PB11 pins.
     sensor = prepare_sensor()
-    #imu = prepare_imu()
-    imu = None 
+    imu = prepare_imu()
+    #imu = None 
 
     # Motors: left PWM D7/PA8, DIR PB5, nSLEEP PB10; right PWM D2/PA10,
     # DIR PB4, nSLEEP D3/PB3. Encoders: left PC6/PC7; right PB6/PB7.
@@ -122,16 +124,18 @@ def main():
     left_motor.disable()
     right_motor.disable()
 
-    system = {"shutdown": False}
+    system = {"shutdown": False, "mission_request": None}
     left, right, line = wheel_mailbox("left", system), wheel_mailbox("right", system), line_mailbox(system)
     left_task = TaskMotor(left_motor, left_encoder, ClosedLoop(), left, BATTERY_VOLTAGE, MOTOR_PERIOD_MS)
     right_task = TaskMotor(right_motor, right_encoder, ClosedLoop(), right, BATTERY_VOLTAGE, MOTOR_PERIOD_MS)
     line_task = TaskLine(sensor, imu, line, left, right, LINE_PERIOD_MS)
     user_task = TaskUser(left, right, line, system)
+    mission_task = TaskMission(system)
     tasks = (cotask.Task(left_task.run(), name="Left motor", priority=3, period=MOTOR_PERIOD_MS, profile=True),
              cotask.Task(right_task.run(), name="Right motor", priority=3, period=MOTOR_PERIOD_MS, profile=True),
-             cotask.Task(line_task.run(), name="Line", priority=2, period=LINE_PERIOD_MS, profile=True),
-             cotask.Task(user_task.run(), name="User", priority=1, period=USER_PERIOD_MS, profile=True))
+             cotask.Task(line_task.run(), name="Line", priority=3, period=LINE_PERIOD_MS, profile=True),
+             cotask.Task(user_task.run(), name="User", priority=4, period=USER_PERIOD_MS, profile=True), 
+             cotask.Task(mission_task.run(), name="Mission", priority=1, period=20, profile=True))
     for task in tasks:
         cotask.task_list.append(task)
     print("Ready. [f] Lab 6 line test; [g] Lab 7 left lane change; [x] stop; [e] exit.")
@@ -142,6 +146,17 @@ def main():
         left_task.disable_motor()
         right_task.disable_motor()
         print("Motors disabled.")
+        print("Final wheel setpoints:",
+              left["line_setpoint_rad_s"], right["line_setpoint_rad_s"])
+        print("DEBUG: line active at shutdown =", line["active"])
+
+        print("Left FOLLOW updates, max gap (us):",
+              left_task.follow_update_count, left_task.follow_max_gap_us)
+        print("Right FOLLOW updates, max gap (us):",
+              right_task.follow_update_count, right_task.follow_max_gap_us)
+
+        print("Left gaps over 10 ms:", left_task.follow_gaps_over_10ms)
+        print("Right gaps over 10 ms:", right_task.follow_gaps_over_10ms)
         # profile output 
         for priority_group in cotask.task_list.pri_list:
             for task in priority_group[2:]:
