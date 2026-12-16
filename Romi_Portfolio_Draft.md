@@ -1,0 +1,160 @@
+# Autonomous Romi Term Project
+
+**Mercy Rangel-Lopez** | ME 4305 | [Term and year]
+
+[Project repository](https://github.com/r-merz/ME_4305) · [Official demonstration video: add link] · [Additional trials: add links]
+
+> Draft based on the project materials and code supplied during development. Verify the details against the final files installed on Romi, and replace bracketed items with your own measurements, links, images, and results before submitting.
+
+## Project overview
+
+For the ME 4305 term project, I programmed a Romi mobile robot to complete an autonomous course involving line following, a garage maneuver, cup placement, a circular loop, and a final reverse maneuver. Romi used feedback from a line-sensor array, wheel encoders, an inertial measurement unit (IMU), and an ultrasonic sensor to navigate the course. The robot ran MicroPython on a Nucleo microcontroller and used a cooperative task scheduler to coordinate sensing, decision-making, and motor control.
+
+My objective was to complete the course reliably and accurately while reducing the total run time. The course required Romi to respond to both continuous sensor information and discrete events, including detecting a line, reaching a travel distance, completing a turn, and identifying when to transition to the next maneuver.
+
+[Add a photograph of your completed Romi with a caption identifying its front, sensors, and controller.]
+
+## Course strategy and sequence
+
+[Insert a labeled course map or your own annotated track photograph. Identify the garage, cross, cup, circular loop, CP5–CP8, and the directions of travel.]
+
+Romi was started with the on-board button and ran the sequence automatically. The course was divided into smaller maneuvers so that the robot could use the sensing method best suited to each portion of the track.
+
+1. **Start and approach:** Romi departed the initial line, performed the lane maneuver, acquired the target line, and continued toward the estimated location of checkpoint 2.
+2. **Garage:** Romi aligned with the garage, traveled toward the wall, and used the ultrasonic sensor as part of the garage sequence. The automatic mission controller then requested the next stage.
+3. **Cross and cup:** Romi reversed toward the cross, turned and traveled into position, then reversed into the cup. Encoder distance estimates and IMU heading feedback controlled the travel and turns. Romi then returned toward the cross and proceeded to checkpoint 3.
+4. **Approach to the loop:** From checkpoint 3, Romi aligned and traveled approximately 18.5 inches toward the loop entrance at CP4A. It then searched for and acquired the loop line.
+5. **Loop and exit:** Romi followed the loop while tracking changes in IMU heading to estimate progress around it. After the loop, it aligned for the exit, crossed the gap, and searched for the line toward CP5.
+6. **CP5 through CP8:** Romi followed the line through the curved section toward CP6 and CP7. The supplied mission code estimates CP7 using encoder travel from CP5; it then commands a clockwise turn and reverses toward CP8.
+
+The exact order and settings should be checked against the final version on the robot, especially if the loop exit or CP7 logic was changed after the supplied code was saved. Distances are estimates based on wheel rotation and can be affected by slip.
+
+## Hardware and sensing
+
+| Component | Role in the project |
+| --- | --- |
+| Romi chassis and two driven wheels | Differential-drive platform for forward, reverse, and turning maneuvers. |
+| Nucleo microcontroller | Runs MicroPython, the cooperative scheduler, and control tasks. |
+| Line-sensor array | Measures reflected light and provides an estimate of the line position relative to the robot. |
+| Wheel encoders | Measure wheel rotation for speed feedback and estimates of distance traveled. |
+| BNO055 IMU | Provides heading feedback for controlled turns and for maintaining a selected heading during straight travel. |
+| Ultrasonic sensor | Measures distance to the garage wall during the garage sequence. |
+| Motor drivers | Apply commands from the wheel controllers to the motors. |
+
+[Add your wiring diagram or a labeled hardware photograph. Include the actual board model and pin assignments if you have verified them.]
+
+## Software architecture
+
+The software is organized as cooperative tasks. Each task performs a portion of its work and yields so that the scheduler can run other ready tasks. Shared variables and requests allow the tasks to exchange information without combining the entire project into one blocking program.
+
+| Task or module | Responsibility |
+| --- | --- |
+| User task | Handles user commands and the start/stop interface. |
+| Mission task | Coordinates the automatic sequence and requests the next maneuver when the preceding stage is complete. |
+| Line task and mission logic | Reads line information, selects the current navigation state, and requests wheel speeds for the current maneuver. The later mission logic is implemented in `mission3.py`. |
+| Ultrasonic task | Measures distance to support the garage sequence. |
+| Left and right motor tasks | Read encoder information and regulate the two wheel speeds independently. |
+
+A typical control path is: **sensor readings → maneuver/state decision → left and right wheel-speed requests → motor velocity controllers → motor drivers and wheels**. Encoder feedback closes the wheel-speed loops, while line and heading measurements provide higher-level feedback for navigation.
+
+[Insert your final task diagram here. Show the shared data or requests between tasks and list each task's actual period and priority from the final program.]
+
+### State-based control
+
+The navigation logic advances through states instead of treating the full course as a single timed motion. Each state has an action and a condition for transitioning to the next state. For example, a turn state commands opposing wheel speeds while comparing the current IMU heading with the heading recorded at the start of the turn. Once the requested change in heading is reached, Romi stops turning and enters the next travel state. Other transitions use encoder distance, line detection, or an ultrasonic measurement.
+
+Timeouts and line-loss checks provide ways to stop or recover when an expected event does not occur. These checks are important because a distance estimate or a sensor reading may be incorrect if the wheels slip, the line is missed, or lighting and battery conditions change.
+
+[Insert updated state-transition diagrams for the garage sequence and the later mission. Label each transition with its measured event or condition and its resulting action.]
+
+## Control theory and implementation
+
+### Line following
+
+The line array measures reflected light at several locations across the front of the robot. After calibration, the sensor readings are used to calculate a weighted line centroid. In general form,
+
+\[
+ x_{line}=\frac{\sum_i w_i x_i}{\sum_i w_i},
+\]
+
+where \(x_i\) is the position of sensor element \(i\) and \(w_i\) is its line-detection weight. A centroid away from the desired sensor center indicates a lateral line-following error. If the sensor array does not detect enough line signal, the navigation logic treats the line as lost rather than relying on an invalid centroid.
+
+The line controller changes the requested wheel velocities based on that error. For the sign convention used in the supplied line-control code, the form is:
+
+```python
+correction = self.line_kp * centroid
+self._set_wheels(self.base_speed + correction,
+                 self.base_speed - correction)
+```
+
+The common base speed moves Romi along the course, while the difference between the two wheel requests steers it toward the line. The motor tasks then work to make the actual wheel speeds match those requests. [Confirm this excerpt and its variable names against your final file.]
+
+### Heading and distance feedback
+
+The IMU is used to measure a change in heading relative to a recorded starting heading. For a turn, Romi records its heading at the beginning of the maneuver and compares it with subsequent readings. Wrapping the difference keeps the angle comparison consistent around the heading boundary. During straight travel, the difference between the target and current heading can be used to adjust the left and right wheel-speed requests and reduce drift.
+
+Wheel encoders provide a travel estimate. For left and right wheel angular displacements \(\Delta\theta_L\) and \(\Delta\theta_R\), with effective wheel radius \(r\), the estimated distance along the robot's path is
+
+\[
+ d \approx \frac{r}{2}(\Delta\theta_L+\Delta\theta_R).
+\]
+
+This estimate is useful for the garage, cup, gap, and checkpoint maneuvers, but it measures wheel rotation rather than the robot's exact position on the floor. Wheel slip, uneven contact, and uncertainty in wheel radius can therefore cause the estimated and actual positions to differ.
+
+### Wheel velocity control
+
+Each motor task uses encoder-based wheel-speed measurements and a closed-loop velocity controller. The supplied `ClosedLoop.py` implements a proportional–integral (PI) form:
+
+\[
+ e_k=\omega_{request,k}-\omega_{measured,k},\qquad
+ u_k=K_p e_k+I_k.
+\]
+
+The output is limited to the allowed range. The controller conditionally updates the integral term to reduce windup when the requested output saturates. This inner loop helps the wheels reach their requested velocities while the higher-level line and heading controllers decide what those requests should be. Confirm the deployed gains and whether the integral gain was enabled in the final run before reporting their numerical values.
+
+[Add a control block diagram showing the line or heading controller, requested wheel speeds, the two wheel controllers, motors, encoders, and sensor feedback.]
+
+## Testing, tuning, and troubleshooting
+
+I tested the project incrementally, using observations of Romi's position and heading together with serial messages and sensor feedback to adjust individual maneuvers. In addition to tuning line following, I adjusted distance and heading targets for the cup, the approach to the loop, the loop exit, and the final maneuver. Testing both tethered and untethered was important because the robot needed to complete the run independently.
+
+One recurring challenge was **line acquisition at the loop and exit**. Romi could reach an expected checkpoint with its sensor over white space or reacquire the wrong section of line. The response was to revise the order and magnitude of the heading and travel maneuvers and to use line-detection checks and recovery behavior. This remained sensitive to the robot's position and heading at the start of the maneuver.
+
+Another challenge was **latency between mission stages**. Diagnostic messages showed long pauses between the garage and later commands. The cooperative scheduler and task priorities were examined, and the user-observed delay improved after the mission task priority was changed. The scheduling example shows why task priority and yielding matter even when individual motor tasks have short nominal periods. A nominal task period does not guarantee that a task actually runs at every scheduled instant.
+
+The project also encountered **MicroPython memory limits** during initialization. Compiled modules were used as part of the deployed software arrangement. The final repository should identify which source files are compiled, how to rebuild them, and the MicroPython/`mpy-cross` versions used so that the deployed configuration can be reproduced.
+
+[Insert a final scheduler profiling snapshot and explain the reported periods, priorities, and largest observed update gaps. Add a plot or other measured evidence if available. Do not claim a timing improvement unless you have comparable measurements.]
+
+## Results and demonstration
+
+[Embed the official demonstration video here or provide a direct link. Include the date and a short description of what the viewer should observe.]
+
+| Run | Date / video | Outcome | Recorded time | Observations and penalties |
+| --- | --- | --- | --- | --- |
+| Official demonstration | [Add] | [Add] | [Add] | [Add] |
+| Additional trial 1 | [Add] | [Add] | [Add] | [Add] |
+| Additional trial 2 | [Add] | [Add] | [Add] | [Add] |
+
+The additional trials document repeatability and show how the robot behaved under more than one run. For each video, identify whether Romi completed the track, where it stopped or deviated if applicable, and any differences in setup or battery condition that were recorded. Separate practice results from the official demonstration.
+
+## Limitations and future improvements
+
+The navigation system combines line sensing with estimated distance and heading. As a result, its accuracy depends on consistent starting alignment, sensor calibration, wheel contact, and reliable acquisition of each line segment. In particular, encoder distance does not establish an absolute checkpoint location, and the supplied implementation's CP7 distance threshold is an estimate from CP5 rather than proof that a physical checkpoint marker was detected.
+
+Future improvements could include more robust detection of the loop exit and checkpoints, additional testing across battery conditions, and better logging of sensor and timing data during untethered runs. Performance could also be improved by measuring run-to-run variation and tuning the wheel and line-following speeds only after the course remains reliable at each new setting.
+
+## Repository and acknowledgments
+
+The project source and supporting files are available in [my ME 4305 repository](https://github.com/r-merz/ME_4305). [Add a direct link to the final project directory when its location is confirmed.]
+
+[Credit course materials, starter code or libraries, collaborators, and any external resources actually used. Identify your individual contributions accurately.]
+
+---
+
+### Before publishing
+
+- Replace the bracketed placeholders with the official run link and result, additional trial links and outcomes, and verified project details.
+- Add labeled robot and course images, a task diagram, state diagrams, a control block diagram, and actual profiling or test evidence.
+- Reconcile the descriptions, code excerpt, task priorities, CP7 behavior, and deployment instructions with the final files on Romi.
+- Add a prominent link to this portfolio near the top of the repository README, and keep the repository link above in the published portfolio.
