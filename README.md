@@ -37,8 +37,9 @@ This repo includes the full codebase, circuit diagrams, state machine logic, and
 [Add a photograph of your completed Romi with a caption identifying its front, sensors, and controller.]
 
 ## Course strategy and sequence
+<img width="2728" height="1016" alt="image" src="https://github.com/user-attachments/assets/e996ef9a-e592-4ce6-972c-b8d910c42f0a" />
 
-[Insert a labeled course map or your own annotated track photograph. Identify the garage, cross, cup, circular loop, CP5–CP8, and the directions of travel.]
+Figure 1. Annotated track map. [Identify the garage, cross, cup, circular loop, CP5–CP8, and the directions of travel.]
 
 Romi was started with the on-board button and ran the sequence automatically. The course was divided into smaller maneuvers so that the robot could use the sensing method best suited to each portion of the track.
 
