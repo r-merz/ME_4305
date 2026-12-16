@@ -65,8 +65,51 @@ The exact order and settings should be checked against the final version on the 
 | Ultrasonic sensor | Measures distance to the garage wall during the garage sequence. |
 | Motor drivers | Apply commands from the wheel controllers to the motors. |
 
-[Add your wiring diagram or a labeled hardware photograph. Include the actual board model and pin assignments if you have verified them.]
+<img width="987" height="1307" alt="image" src="https://github.com/user-attachments/assets/99d601a3-246b-427f-82b3-a6d072adc7b5" />
+Fig. 3 Wiring Diagram. 
 
+# Motors and Encoders 
+| Component | Component label | Nucleo pin |
+|---|---|---|
+| Left motor driver | PWM | **PA8** |
+| Left motor driver | DIR | **PB5** |
+| Left motor driver | nSLEEP | **PB10** |
+| Right motor driver | PWM | **PA10** |
+| Right motor driver | DIR | **PB4** |
+| Right motor driver | nSLEEP | **PB3** |
+| Left encoder | Channel A | **PC6** |
+| Left encoder | Channel B | **PC7** |
+| Right encoder | Channel A | **PB6** |
+| Right encoder | Channel B | **PB7** |
+
+# Line sensor 
+The 13-channel Polulu QTR-HD-13A line sensor uses the following mapping: 
+| Sensor channel | Nucleo pin | Sensor channel | Nucleo pin |
+|---|---|---|---|
+| 1 | PA0 | 8 | PA6 |
+| 2 | PA1 | 9 | PA5 |
+| 3 | PA4 | 10 | PC2 |
+| 4 | PB0 | 11 | PC3 |
+| 5 | PC1 | 12 | PC4 |
+| 6 | PC0 | 13 | PC5 |
+| 7 | PA7 |  |  |
+
+# BNO055 IMU Sensor 
+| IMU pin | Nucleo connection |
+|---|---|
+| SCL | **PB13** |
+| SDA | **PB14** |
+| GND | GND |
+| VIN | 3v3 | 
+| RST | Left unconnected | 
+
+# Ultrasonic sensor 
+| Ultrasonic signal | Nucleo pin |
+|---|---|
+| TRIG | **PC8** |
+| ECHO | **PC9** |
+| VIN | 5V | 
+|GND | GND | 
 ## Software architecture
 
 The software is organized as cooperative tasks. Each task performs a portion of its work and yields so that the scheduler can run other ready tasks. Shared variables and requests allow the tasks to exchange information without combining the entire project into one blocking program.
@@ -182,3 +225,7 @@ The project source and supporting files are available in [my ME 4305 repository]
 - Add labeled robot and course images, a task diagram, state diagrams, a control block diagram, and actual profiling or test evidence.
 - Reconcile the descriptions, code excerpt, task priorities, CP7 behavior, and deployment instructions with the final files on Romi.
 - Add a prominent link to this portfolio near the top of the repository README, and keep the repository link above in the published portfolio.
+
+## Debugging 
+1) Due to connectivity issues with the ShoeOfBrian board, all tests were run by directly connecting to the USB port on the STM32 Nucleo board and using the mpremote connect command in the terminal on MacOS to upload all files (e.g. mpremote connect /dev/cu.usbmodem1103 fs cp main.py :main.py where usbmodem1103 is the communication port that the Nucleo is connected to, cp for copy, main.py is the name of the actual file, and :main.py is the name of the file you would like to have it saved as or registered to in the Nucleo board). The jumper was kept in the U5V position for both upload and tethered testing. Instead of referencing the USB VCP virtual communication port in the code, UART was used. PuTTY was used to run all flashed files.
+2) For untethered testing, make sure to switch the turn of the motor driver board first, disconnect the USB cable, and move the jumper over to the E5V position. After turning on the motor driver board and pressing the blue reset button 1-3 times, Romi should begin its pre-programmed sequence. 
