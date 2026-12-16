@@ -1,6 +1,6 @@
 # Autonomous Romi Final Term Project
 
-**Mercy Rangel-Lopez** | ME 4305 | [Term and year]
+**Mercy Rangel-Lopez** | ME 4305 | Fall 2026
 
 [Project repository](https://github.com/r-merz/ME_4305) · [Official demonstration video: add link] · [Additional trials: add links]
 
@@ -8,9 +8,31 @@
 
 ## Project overview
 
-For the ME 4305 term project, I programmed a Romi mobile robot to complete an autonomous course involving line following, a garage maneuver, cup placement, a circular loop, and a final reverse maneuver. Romi used feedback from a line-sensor array, wheel encoders, an inertial measurement unit (IMU), and an ultrasonic sensor to navigate the course. The robot ran MicroPython on a Nucleo microcontroller and used a cooperative task scheduler to coordinate sensing, decision-making, and motor control.
+Welcome to the ME 405 Term Project repo! My name is Mercy Rangel-Lopez, and this project documents my journey in designing, building, and programming an autonomous Romi robot for a time-tiral challenge. For the ME 4305 term project, I programmed a Romi mobile robot to complete an autonomous course involving line following, a garage maneuver, cup placement, a circular loop, and a final reverse maneuver. Romi used feedback from a line-sensor array, wheel encoders, an inertial measurement unit (IMU), and an ultrasonic sensor to navigate the course. The robot ran MicroPython on a Nucleo microcontroller and used a cooperative task scheduler to coordinate sensing, decision-making, and motor control.
 
-My objective was to complete the course reliably and accurately while reducing the total run time. The course required Romi to respond to both continuous sensor information and discrete events, including detecting a line, reaching a travel distance, completing a turn, and identifying when to transition to the next maneuver.
+The objective was to complete the course reliably and accurately while reducing the total run time. The course required Romi to respond to both continuous sensor information and discrete events, including detecting a line, reaching a travel distance, completing a turn, and identifying when to transition to the next maneuver.
+
+This repo includes the full codebase, circuit diagrams, state machine logic, and test results. Below you will find a structured breakdown of my implementation, challenges, and optimizations. 
+
+## Table of Contents
+* Required Parts and Materials
+* Miscallaneous Components
+* Tools Required
+* Romi Assembly
+* Wiring Diagram
+* The Challenge
+* What's Unique about My Design?
+* System Overview
+* IR Centroid
+* Kinematics of the Romi Robot
+* Task Diagrams & Descriptions
+ * Task Diagram
+* Finite State Machines (FSMs)
+ * Closed-Loop Task FSM
+ * Ultrasonic Sensor Task FSM
+ * TaskMission FSM
+* Using Our Code
+* Conclusion and Results
 
 [Add a photograph of your completed Romi with a caption identifying its front, sensors, and controller.]
 
