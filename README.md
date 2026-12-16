@@ -35,12 +35,12 @@ This repo includes the full codebase, circuit diagrams, state machine logic, and
 * Conclusion and Results
 
 <img width="2026" height="1580" alt="image" src="https://github.com/user-attachments/assets/54c8b5c8-ca80-450b-a005-e377b68c80f9" />
-Figure 1. Completed Romi with STM32 Nucleo microcontroller, ShoeOfBrian, motor driver, Arduino UNO HC-SR04 ultrasonic sensor, QTR line sensor, and IMU sensor. 
+**Figure 1.** Completed Romi with STM32 Nucleo microcontroller, ShoeOfBrian, motor driver, Arduino UNO HC-SR04 ultrasonic sensor, QTR line sensor, and IMU sensor. 
 
 ## Course strategy and sequence
 <img width="2728" height="1016" alt="image" src="https://github.com/user-attachments/assets/e996ef9a-e592-4ce6-972c-b8d910c42f0a" />
 
-Figure 2. Annotated track map. [Identify the garage, cross, cup, circular loop, CP5–CP8, and the directions of travel.]
+**Figure 2.** Annotated track map. [Identify the garage, cross, cup, circular loop, CP5–CP8, and the directions of travel.]
 
 Romi was started with the on-board button and ran the sequence automatically. The course was divided into smaller maneuvers so that the robot could use the sensing method best suited to each portion of the track.
 
@@ -66,7 +66,7 @@ The exact order and settings should be checked against the final version on the 
 | Motor drivers | Apply commands from the wheel controllers to the motors. |
 
 <img width="987" height="1307" alt="image" src="https://github.com/user-attachments/assets/99d601a3-246b-427f-82b3-a6d072adc7b5" />
-Fig. 3 Wiring Diagram. 
+**Figure 3.** Wiring Diagram. 
 
 # Motors and Encoders 
 | Component | Component label | Nucleo pin |
@@ -125,7 +125,7 @@ The software is organized as cooperative tasks. Each task performs a portion of 
 A typical control path is: **sensor readings → maneuver/state decision → left and right wheel-speed requests → motor velocity controllers → motor drivers and wheels**. Encoder feedback closes the wheel-speed loops, while line and heading measurements provide higher-level feedback for navigation.
 
 <img width="2407" height="1560" alt="image" src="https://github.com/user-attachments/assets/96c810f2-d060-4f30-9e96-add6802b5405" />
-Figure 4. Finalized cooperative task diagram for autonomous Romi robt, showing how the shared data or requests between tasks and list each task's actual period and priority from the final program. Rectangles represent tasks, and arrows carry the names and types of shared data from producer to consumer. The arros show the main automatic-run data flow. The shared values are entries in Python dictionaries. The user and mission tasks initiate and coordinate maneuvers through shared dictionaries. The line task combines sensor and mission information to request wheel speeds, while the motor tasks regulate each wheel and report encoder feedback. Periods are nominal scheduler periods, and actual execution intervals depend on task execution and yielding. Mission priority 4 comes from the runtime profile after fixing scheduling delays, while main has a priority of 1. Mission3_step runs as part of the line task and is not a separately scheduled task. 
+**Figure 4.** Finalized cooperative task diagram for autonomous Romi robt, showing how the shared data or requests between tasks and list each task's actual period and priority from the final program. Rectangles represent tasks, and arrows carry the names and types of shared data from producer to consumer. The arros show the main automatic-run data flow. The shared values are entries in Python dictionaries. The user and mission tasks initiate and coordinate maneuvers through shared dictionaries. The line task combines sensor and mission information to request wheel speeds, while the motor tasks regulate each wheel and report encoder feedback. Periods are nominal scheduler periods, and actual execution intervals depend on task execution and yielding. Mission priority 4 comes from the runtime profile after fixing scheduling delays, while main has a priority of 1. Mission3_step runs as part of the line task and is not a separately scheduled task. 
 
 ### State-based control
 
