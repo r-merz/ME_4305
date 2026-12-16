@@ -1,4 +1,4 @@
-# Autonomous Romi Term Project
+# Autonomous Romi Final Term Project
 
 **Mercy Rangel-Lopez** | ME 4305 | [Term and year]
 
