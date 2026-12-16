@@ -8,7 +8,7 @@
 
 ## Project overview
 
-Welcome to the ME 405 Term Project repo! My name is Mercy Rangel-Lopez, and this project documents my journey in designing, building, and programming an autonomous Romi robot for a time-tiral challenge. For the ME 4305 term project, I programmed a Romi mobile robot to complete an autonomous course involving line following, a garage maneuver, cup placement, a circular loop, and a final reverse maneuver. Romi used feedback from a line-sensor array, wheel encoders, an inertial measurement unit (IMU), and an ultrasonic sensor to navigate the course. The robot ran MicroPython on a Nucleo microcontroller and used a cooperative task scheduler to coordinate sensing, decision-making, and motor control.
+Welcome to the ME 405 Final Term Project repo! My name is Mercy Rangel-Lopez, and this project documents my journey in designing, building, and programming an autonomous Romi robot for a time-tiral challenge. For the ME 4305 term project, I programmed a Romi mobile robot to complete an autonomous course involving line following, a garage maneuver, cup placement, a circular loop, and a final reverse maneuver. Romi used feedback from a line-sensor array, wheel encoders, an inertial measurement unit (IMU), and an ultrasonic sensor to navigate the course. The robot ran MicroPython on a Nucleo microcontroller and used a cooperative task scheduler to coordinate sensing, decision-making, and motor control.
 
 The objective was to complete the course reliably and accurately while reducing the total run time. The course required Romi to respond to both continuous sensor information and discrete events, including detecting a line, reaching a travel distance, completing a turn, and identifying when to transition to the next maneuver.
 
@@ -34,12 +34,13 @@ This repo includes the full codebase, circuit diagrams, state machine logic, and
 * Using Our Code
 * Conclusion and Results
 
-[Add a photograph of your completed Romi with a caption identifying its front, sensors, and controller.]
+<img width="2026" height="1580" alt="image" src="https://github.com/user-attachments/assets/54c8b5c8-ca80-450b-a005-e377b68c80f9" />
+Figure 1. Completed Romi with STM32 Nucleo microcontroller, ShoeOfBrian, motor driver, Arduino UNO HC-SR04 ultrasonic sensor, QTR line sensor, and IMU sensor. 
 
 ## Course strategy and sequence
 <img width="2728" height="1016" alt="image" src="https://github.com/user-attachments/assets/e996ef9a-e592-4ce6-972c-b8d910c42f0a" />
 
-Figure 1. Annotated track map. [Identify the garage, cross, cup, circular loop, CP5–CP8, and the directions of travel.]
+Figure 2. Annotated track map. [Identify the garage, cross, cup, circular loop, CP5–CP8, and the directions of travel.]
 
 Romi was started with the on-board button and ran the sequence automatically. The course was divided into smaller maneuvers so that the robot could use the sensing method best suited to each portion of the track.
 
