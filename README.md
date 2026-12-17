@@ -135,6 +135,10 @@ The navigation logic advances through states instead of treating the full course
 
 Timeouts and line-loss checks provide ways to stop or recover when an expected event does not occur. These checks are important because a distance estimate or a sensor reading may be incorrect if the wheels slip, the line is missed, or lighting and battery conditions change.
 
+
+**Figure 5.** TaskMotor FSM. WAIT waits for a following command or wheel-test request. FOLLOW reads encoder, calculculates wheel velocity, and updates motor effort using line_setpoint_rad_s. TEST runs the requested motor test and records its measurements. Line following condition takes precedence over a test request in WAIT. The arrows into WAIT describe the software's return to its waiting state and does not mean the program restarts after shutdown. 
+
+**Figure 6.** TaskMission FSM with automatic and manual transitons for the automatic run specifically. This task coordinates the overall sequence by sending requests to TaskLine and checking when each maneuver finishes. WAIT_AUTO_PUSH and RUN_AUTO_PUSH is for a separate cup-push path, while WAIT_FOR_ONE is for manual sequencing. 
 [Insert updated state-transition diagrams for the garage sequence and the later mission. Label each transition with its measured event or condition and its resulting action.]
 
 ## Control theory and implementation
