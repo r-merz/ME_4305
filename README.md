@@ -68,7 +68,7 @@ The exact order and settings should be checked against the final version on the 
 <img width="987" height="1307" alt="image" src="https://github.com/user-attachments/assets/99d601a3-246b-427f-82b3-a6d072adc7b5" />
 **Figure 3.** Wiring Diagram. 
 
-# Motors and Encoders 
+# Table 1. Motors and Encoders 
 | Component | Component label | Nucleo pin |
 |---|---|---|
 | Left motor driver | PWM | **PA8** |
@@ -82,7 +82,7 @@ The exact order and settings should be checked against the final version on the 
 | Right encoder | Channel A | **PB6** |
 | Right encoder | Channel B | **PB7** |
 
-# Line sensor 
+# Table 2. Line sensor 
 The 13-channel Polulu QTR-HD-13A line sensor uses the following mapping: 
 | Sensor channel | Nucleo pin | Sensor channel | Nucleo pin |
 |---|---|---|---|
@@ -94,7 +94,7 @@ The 13-channel Polulu QTR-HD-13A line sensor uses the following mapping:
 | 6 | PC0 | 13 | PC5 |
 | 7 | PA7 |  |  |
 
-# BNO055 IMU Sensor 
+# Table 3. BNO055 IMU Sensor 
 | IMU pin | Nucleo connection |
 |---|---|
 | SCL | **PB13** |
@@ -103,17 +103,19 @@ The 13-channel Polulu QTR-HD-13A line sensor uses the following mapping:
 | VIN | 3v3 | 
 | RST | Left unconnected | 
 
-# Ultrasonic sensor 
+# Table 4. Ultrasonic sensor 
 | Ultrasonic signal | Nucleo pin |
 |---|---|
 | TRIG | **PC8** |
 | ECHO | **PC9** |
 | VIN | 5V | 
 |GND | GND | 
+
 ## Software architecture
 
 The software is organized as cooperative tasks. Each task performs a portion of its work and yields so that the scheduler can run other ready tasks. Shared variables and requests allow the tasks to exchange information without combining the entire project into one blocking program.
 
+**Table 5.** Tasks and Responsibilities
 | Task or module | Responsibility |
 | --- | --- |
 | User task | Handles user commands and the start/stop interface. |
@@ -198,6 +200,7 @@ The project also encountered **MicroPython memory limits** during initialization
 
 [Embed the official demonstration video here or provide a direct link. Include the date and a short description of what the viewer should observe.]
 
+**Table 6.** Trial Results 
 | Run | Date / video | Outcome | Recorded time | Observations and penalties |
 | --- | --- | --- | --- | --- |
 | Official demonstration | [Add] | [Add] | [Add] | [Add] |
@@ -210,7 +213,7 @@ The additional trials document repeatability and show how the robot behaved unde
 
 The navigation system combines line sensing with estimated distance and heading. As a result, its accuracy depends on consistent starting alignment, sensor calibration, wheel contact, and reliable acquisition of each line segment. In particular, encoder distance does not establish an absolute checkpoint location, and the supplied implementation's CP7 distance threshold is an estimate from CP5 rather than proof that a physical checkpoint marker was detected.
 
-Future improvements could include more robust detection of the loop exit and checkpoints, additional testing across battery conditions, and better logging of sensor and timing data during untethered runs. Performance could also be improved by measuring run-to-run variation and tuning the wheel and line-following speeds only after the course remains reliable at each new setting.
+Future improvements could include more robust detection of the loop exit and checkpoints, additional testing across battery conditions, and better logging of sensor and timing data during untethered runs. Performance could also be improved by measuring run-to-run variation and tuning the wheel and line-following speeds only after the course remains reliable at each new setting. Another potential future improvement is further exploring a Bluetooth implementation using an ESP32 microcontroller to debug and command the Romi robot without the need of constantly having to connect the USB cable to flash the code. 
 
 ## Repository and acknowledgments
 
