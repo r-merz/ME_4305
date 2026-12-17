@@ -139,6 +139,10 @@ Timeouts and line-loss checks provide ways to stop or recover when an expected e
 **Figure 5.** TaskMotor FSM. WAIT waits for a following command or wheel-test request. FOLLOW reads encoder, calculculates wheel velocity, and updates motor effort using line_setpoint_rad_s. TEST runs the requested motor test and records its measurements. Line following condition takes precedence over a test request in WAIT. The arrows into WAIT describe the software's return to its waiting state and does not mean the program restarts after shutdown. 
 
 **Figure 6.** TaskMission FSM with automatic and manual transitons for the automatic run specifically. This task coordinates the overall sequence by sending requests to TaskLine and checking when each maneuver finishes. WAIT_AUTO_PUSH and RUN_AUTO_PUSH is for a separate cup-push path, while WAIT_FOR_ONE is for manual sequencing. 
+
+**Figure 7.** TaskLine FSM. For the initial line and lane change branch, as represented in black, for any active state, stop request or shutdown / stop maneuver and return to WAIT. WAIT waits for a maneuver request. LANE_FOLLOW_START follows the initial line and monitors departure distance. LANE_DEPART steers away from the intial line, estimates lateral movement, and watches for white space. LANE_RETURN steers toward the parallel line and checks for valid line readings. LANE_FOLLOW_TARGET follows the acquired line toward the estimated location of CP2. The full run starts the departure after an estimated 0.25m of travel. The standalone lane-change test instead uses a time delay. 
+
+DISTANCE_TEST follows the line and measures the distance traveled from the CP2 estimate. GARAGE_ADVANCE drives forward while measuring the encoder distance. GARAGE_TURN turns CW while measuring the change in IMU heading. 
 [Insert updated state-transition diagrams for the garage sequence and the later mission. Label each transition with its measured event or condition and its resulting action.]
 
 ## Control theory and implementation
