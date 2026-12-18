@@ -1,4 +1,4 @@
-# Autonomous Romi Final Term Project
+# ME 4305: Autonomous Romi Final Term Project
 
 **Mercy Rangel-Lopez** | ME 4305 | Fall 2026
 
@@ -40,9 +40,15 @@ This repo includes the full codebase, circuit diagrams, state machine logic, and
 ## Required Parts and Materials 
 | Quantity | Item | Purchase Link |
 | --- | --- | ---|  
-| 1x | 120pcs 20cm Dupont Ribbon | | 
+| 1x | 120pcs 20cm Dupont Ribbon | |
+| 6x | NiMH AA Batteries | | 
+| 2x | 1x6 Pin Dupont Housing | | 
+| 2x | 2x6 Pin Dupont Housing | | 
+| 2x | 2x13 Pin Dupont Housing | | 
 | 1x | HC-SR04 Ultrasonic Sensor | | 
 | 1x | IR Reflectance Sensors | | 
+| 1x | USB-Mini-B to USB-C Cable | | 
+| 1x| USB-C to USB Adapter (optional) | | 
 
 ## Miscellaneous Components 
 | Quantity | Component| 
