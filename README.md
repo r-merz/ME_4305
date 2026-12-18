@@ -2,7 +2,7 @@
 
 **Mercy Rangel-Lopez** | ME 4305 | Fall 2026
 
-[ME 4305 Project Portfolio](https://r-merz.github.io/ME_4305/) | [Project Repo](https://github.com/r-merz/ME_4305) | [Official demonstration video] (https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FME4305_Romi_DemoDay.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQo7UsT7M3S9Sb1YhwPnluWBEgUDhmKtXALd7XHDPielh3mDvQ) | [Additional trials: add links]
+[ME 4305 Project Portfolio](https://r-merz.github.io/ME_4305/) | [Project Repo](https://github.com/r-merz/ME_4305) | [Official demo video](https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FME4305_Romi_DemoDay.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQo7UsT7M3S9Sb1YhwPnluWBEgUDhmKtXALd7XHDPielh3mDvQ) | [Additional trials: add links]
 
 > Draft based on the project materials and code supplied during development. Verify the details against the final files installed on Romi, and replace bracketed items with your own measurements, links, images, and results before submitting.
 
