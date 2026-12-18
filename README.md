@@ -208,7 +208,8 @@ Another challenge was **latency between mission stages**. Diagnostic messages sh
 
 The project also encountered **MicroPython memory limits** during initialization. Compiled modules were used as part of the deployed software arrangement. The final repository should identify which source files are compiled, how to rebuild them, and the MicroPython/`mpy-cross` versions used so that the deployed configuration can be reproduced.
 
-[Insert a final scheduler profiling snapshot and explain the reported periods, priorities, and largest observed update gaps. Add a plot or other measured evidence if available. Do not claim a timing improvement unless you have comparable measurements.]
+<img width="1064" height="304" alt="image" src="https://github.com/user-attachments/assets/c5acec20-3aa3-4a88-8eee-9fa892894aa6" />
+**Fig #.**Final scheduler profiling snapshot with reported periods, priorities, and largest observed update gaps. Add a plot or other measured evidence if available.
 
 ## Results and demonstration
 
