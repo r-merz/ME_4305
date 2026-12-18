@@ -13,7 +13,8 @@ class TaskMotor:
         self.motor, self.encoder, self.controller = motor, encoder, controller
         self.mailbox, self.supply_voltage = mailbox, supply_voltage
         self.period_ms, self.test_duration_ms = period_ms, test_duration_ms
-        self.max_samples = test_duration_ms // period_ms + 2
+        self.log_period_ms = 20
+        self.max_samples = test_duration_ms // self.log_period_ms + 2
 
         # Do not reserve two large Lab 0x05 data logs at boot. The line/IMU
         # controller needs that RAM. These arrays are created only if the user
@@ -50,6 +51,8 @@ class TaskMotor:
 
     def _allocate_test_log(self):
         """Allocate the finite wheel-test log only when that test is requested."""
+        if self.time is not None: 
+            return 
         gc.collect()
         self.time = array("f", [0] * self.max_samples)
         self.setpoint = array("f", [0] * self.max_samples)
@@ -80,7 +83,9 @@ class TaskMotor:
 
     def _control(self, setpoint):
         self.encoder.update()
+        self.mailbox["position_rad"] = self.encoder.get_position()
         measured = self.encoder.get_velocity()
+
         self.mailbox["measured_velocity_rad_s"] = measured
         #_, volts = self.controller.update(setpoint, measured)
         #_, volts = self.controller.update(setpoint, self.observer_velocity)
@@ -102,7 +107,7 @@ class TaskMotor:
         self.mailbox["completion"] = "RUNNING"
         self.index, self.started_ms = 0, now
         # log at most once every 5 ms 
-        self.last_log_ms = now - self.period_ms 
+        self.last_log_ms = now - self.log_period_ms
         self.mode = self.mailbox["mode"]
         self.test_duty = self.mailbox["duty_cycle"]
         self.test_setpoint = self.mailbox["velocity_setpoint"]
@@ -139,6 +144,8 @@ class TaskMotor:
         self.controller.v_min, self.controller.v_max = -self.supply_voltage, self.supply_voltage
         self.controller.reset()
         self.encoder.zero()
+
+        self.mailbox["position_rad"] = 0.0
         # reset observer whenever a new motor run starts 
         self.xhat[0] = 0.0
         self.xhat[1] = 0.0
@@ -189,7 +196,7 @@ class TaskMotor:
                 else:
                     velocity, volts, duty = self._control(self.test_setpoint)
                     setpoint = self.test_setpoint
-                if utime.ticks_diff(now, self.last_log_ms) >= self.period_ms:
+                if utime.ticks_diff(now, self.last_log_ms) >= self.log_period_ms:
                     self.last_log_ms = now
                     if self.index < self.max_samples:
                         i = self.index
