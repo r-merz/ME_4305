@@ -38,15 +38,15 @@ This repo includes the full codebase, circuit diagrams, state machine logic, and
 **Figure 1** Completed Romi with STM32 Nucleo microcontroller, ShoeOfBrian, motor driver, Arduino UNO HC-SR04 ultrasonic sensor, QTR line sensor, and IMU sensor. 
 
 ## Required Parts and Materials 
-| --- | --- | ---| 
-| Quantity | Item | Purchase Link | 
+| Quantity | Item | Purchase Link |
+| --- | --- | ---|  
 | 1x | 120pcs 20cm Dupont Ribbon | | 
 | 1x | HC-SR04 Ultrasonic Sensor | | 
 | 1x | IR Reflectance Sensors | | 
 
 ## Miscellaneous Components 
-| --- | --- | ---| 
 | Quantity | Component| 
+| --- | --- | ---| 
 | 4x | M2.5 x 8mm Standoff | 
 | 4x | M2.5 x 10mm Standoff | 
 | 4x | M2.5 x 30mm Standoff | 
@@ -62,8 +62,8 @@ This repo includes the full codebase, circuit diagrams, state machine logic, and
 | 1x | Romi Chassis w/ Wheels and Casters | 
 
 ## Tools Required 
-| --- | --- | 
 | Quantity | Tool | 
+| --- | --- | 
 | 1x | 2mm Hex Driver (for M2.5 SHCS) | 
 | 1x | 5mm Nut Driver (for M2.5 Nuts) | 
 | 1x | Small Adjustable Wrench or Parallel Pliers | 
