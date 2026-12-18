@@ -2,7 +2,7 @@
 
 **Mercy Rangel-Lopez** | ME 4305 | Fall 2026
 
-[Project repository](https://github.com/r-merz/ME_4305) · [Official demonstration video: add link] · [Additional trials: add links]
+[ME 4305 Project Portfolio](https://r-merz.github.io/ME_4305/) | [Project Repo](https://github.com/r-merz/ME_4305)· [Official demonstration video: add link] · [Additional trials: add links]
 
 > Draft based on the project materials and code supplied during development. Verify the details against the final files installed on Romi, and replace bracketed items with your own measurements, links, images, and results before submitting.
 
