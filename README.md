@@ -38,15 +38,40 @@ This repo includes the full codebase, circuit diagrams, state machine logic, and
 **Figure 1** Completed Romi with STM32 Nucleo microcontroller, ShoeOfBrian, motor driver, Arduino UNO HC-SR04 ultrasonic sensor, QTR line sensor, and IMU sensor. 
 
 ## Required Parts and Materials 
+| --- | --- | ---| 
 | Quantity | Item | Purchase Link | 
 | 1x | 120pcs 20cm Dupont Ribbon | | 
 | 1x | HC-SR04 Ultrasonic Sensor | | 
 | 1x | IR Reflectance Sensors | | 
 
 ## Miscellaneous Components 
+| --- | --- | ---| 
 | Quantity | Component| 
 | 4x | M2.5 x 8mm Standoff | 
 | 4x | M2.5 x 10mm Standoff | 
+| 4x | M2.5 x 30mm Standoff | 
+| 4x | M2.5 x 6mm Socket Head Cap Screw | 
+| 4x | M2.5 x 8mm Socket Head Cap Screw | 
+| 4x | M2.5 x 10mm Socket Head Cap Screw | 
+| 8x | M2.5 Nylon Lock Nuts | 
+| 8x | M2.5 Nyon Washer | 
+| 1x | Acrylic Romi-to-Shoe Adapter | 
+| 1x | BNO055 IMU Breakout Board | 
+| 1x | Modified Shoe of Brian | 
+| 1x | Extra Nucleo L476RG | 
+| 1x | Romi Chassis w/ Wheels and Casters | 
+
+## Tools Required 
+| --- | --- | 
+| Quantity | Tool | 
+| 1x | 2mm Hex Driver (for M2.5 SHCS) | 
+| 1x | 5mm Nut Driver (for M2.5 Nuts) | 
+| 1x | Small Adjustable Wrench or Parallel Pliers | 
+| 1x | Slotted/Flat Blade Screwdriver or Small Pry Bar | 
+
+## Romi Assembly 
+> Note: The following manual is taken from the ME 4305 Lab Manuals provided by Professor Charlie Refvem throughout the Fall Semester of 2026 at the California Polytechnic State University in San Luis Obispo. 
+
 ## Course strategy and sequence
 <img width="2728" height="1016" alt="image" src="https://github.com/user-attachments/assets/e996ef9a-e592-4ce6-972c-b8d910c42f0a" />
 
