@@ -52,7 +52,7 @@ This repo includes the full codebase, circuit diagrams, state machine logic, and
 
 ## Miscellaneous Components 
 | Quantity | Component| 
-| --- | --- | ---| 
+| --- | --- |
 | 4x | M2.5 x 8mm Standoff | 
 | 4x | M2.5 x 10mm Standoff | 
 | 4x | M2.5 x 30mm Standoff | 
