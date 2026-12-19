@@ -4,8 +4,6 @@
 
 [ME 4305 Project Portfolio](https://r-merz.github.io/ME_4305/) | [Project Repo](https://github.com/r-merz/ME_4305) | [Official demo video](https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FME4305_Romi_DemoDay.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQo7UsT7M3S9Sb1YhwPnluWBEgUDhmKtXALd7XHDPielh3mDvQ) | [Additional trials: add links]
 
-> Draft based on the project materials and code supplied during development. Verify the details against the final files installed on Romi, and replace bracketed items with your own measurements, links, images, and results before submitting.
-
 ## Project overview
 
 Welcome to the ME 4305 Final Term Project repo! My name is Mercy Rangel-Lopez, and this project documents my journey in designing, building, and programming an autonomous Romi robot for a time-tiral challenge. For the ME 4305 term project, I programmed a Romi mobile robot to complete an autonomous course involving line following, a garage maneuver, cup placement, a circular loop, and a final reverse maneuver. Romi used feedback from a line-sensor array, wheel encoders, an inertial measurement unit (IMU), and an ultrasonic sensor to navigate the course. The robot ran MicroPython on a Nucleo microcontroller and used a cooperative task scheduler to coordinate sensing, decision-making, and motor control.
@@ -303,7 +301,6 @@ The project source and supporting files are available in [my ME 4305 repository]
 - Replace the bracketed placeholders with the official run link and result, additional trial links and outcomes, and verified project details.
 - Add labeled robot and course images, a task diagram, state diagrams, a control block diagram, and actual profiling or test evidence.
 - Reconcile the descriptions, code excerpt, task priorities, CP7 behavior, and deployment instructions with the final files on Romi.
-- Add a prominent link to this portfolio near the top of the repository README, and keep the repository link above in the published portfolio.
 
 ## Debugging 
 1) Due to connectivity issues with the ShoeOfBrian board, all tests were run by directly connecting to the USB port on the STM32 Nucleo board and using the mpremote connect command in the terminal on MacOS to upload all files (e.g. mpremote connect /dev/cu.usbmodem1103 fs cp main.py :main.py where usbmodem1103 is the communication port that the Nucleo is connected to, cp for copy, main.py is the name of the actual file, and :main.py is the name of the file you would like to have it saved as or registered to in the Nucleo board). The jumper was kept in the U5V position for both upload and tethered testing. Instead of referencing the USB VCP virtual communication port in the code, UART was used. PuTTY was used to run all flashed files.
