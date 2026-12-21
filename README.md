@@ -19,24 +19,24 @@ The objective was to complete the course reliably and accurately while reducing 
 This repo includes the full codebase, circuit diagrams, state machine logic, and test results. Below you will find a structured breakdown of my implementation, challenges, and optimizations. 
 
 ## Table of Contents
-* [Required Parts and Materials](
-* Miscallaneous Components
-* Tools Required
-* Romi Assembly
-* Wiring Diagram
-* The Challenge
-* What's Unique about My Design?
-* System Overview
-* IR Centroid
-* Kinematics of the Romi Robot
-* Task Diagrams & Descriptions
- * Task Diagram
-* Finite State Machines (FSMs)
- * Closed-Loop Task FSM
- * Ultrasonic Sensor Task FSM
- * TaskMission FSM
-* Using Our Code
-* Conclusion and Results
+* [Required Parts and Materials](#required-parts-and-materials)
+* [Miscallaneous Components](#miscallaneuous-components)
+* [Tools Required](#tools-required)
+* [Romi Assembly](#romi-assembly)
+* [Wiring Diagram](#wiring-diagram)
+* [The Challenge](#the-challenge)
+* [What's Unique about My Design?](#what's-unique-about-my-design)
+* [System Overview](#system-overview)
+* [IR Centroid](ir-centroid)
+* [Kinematics of the Romi Robot](#kinematics-of-the-romi-robot)
+* [Task Diagrams & Descriptions](#task-diagrams--descriptions)
+ * [Task Diagram](#task-diamgram)
+* [Finite State Machines (FSMs)](#finite-state-machines-(fsms))
+ * [Closed-Loop Task FSM](#closed-loop-task-fsm)
+ * [Ultrasonic Sensor Task FSM](#ultrasonic-sensor-task-fsm)
+ * [TaskMission FSM](#taskmission-fsm)
+* [Using the Code](#using-the-code)
+* [Conclusion and Results](#conclusion-and-results)
 
 <img width="998" height="1194" alt="image" src="https://github.com/user-attachments/assets/b2315b38-9498-4590-9e16-1c6421a50aaf" /> 
 
