@@ -16,7 +16,7 @@ The objective was to complete the course reliably and accurately while reducing 
 - **Closed-Loop Control** using a P-based system for quick, smooth movement along the game path.
 - **Task-Based Multitasking** for efficient coordination between system components. 
 
-This repo includes the full codebase, circuit diagrams, state machine logic, and test results. Below you will find a structured breakdown of my implementation, challenges, and optimizations. 
+This repo includes the full **codebase, circuit diagrams, state machine logic,** and **test results.** Below you will find a structured breakdown of my implementation, challenges, and optimizations. 
 
 ## Table of Contents
 * [Required Parts and Materials](#required-parts-and-materials)
@@ -52,7 +52,7 @@ This repo includes the full codebase, circuit diagrams, state machine logic, and
 | 2x | 2x13 Pin Dupont Housing | | 
 | 1x | HC-SR04 Ultrasonic Sensor | | 
 | 1x | IR Reflectance Sensors | | 
-| 1x | USB-Mini-B to USB-C Cable | | 
+| 1x | USB-Mini-B to USB-C Cable or USB-A to USB-Mini B Cable | 
 | 1x| USB-C to USB Adapter (optional) | | 
 
 ## Miscellaneous Components 
@@ -64,13 +64,14 @@ This repo includes the full codebase, circuit diagrams, state machine logic, and
 | 4x | M2.5 x 6mm Socket Head Cap Screw | 
 | 4x | M2.5 x 8mm Socket Head Cap Screw | 
 | 4x | M2.5 x 10mm Socket Head Cap Screw | 
-| 8x | M2.5 Nylon Lock Nuts | 
+| 4x | M2.5 Nylon Flat Washer | 
+| 4x | M2.5 Nylon Lock Nuts | 
 | 8x | M2.5 Nyon Washer | 
 | 1x | Acrylic Romi-to-Shoe Adapter | 
 | 1x | BNO055 IMU Breakout Board | 
-| 1x | Modified Shoe of Brian | 
+| 1x | Modified Shoe of Brian (w/o Bead or Resistors) | 
 | 1x | Extra Nucleo L476RG | 
-| 1x | Romi Chassis w/ Wheels and Casters | 
+| 1x | Romi Chassis w/ Motor, Encoders, Wheels and Casters | 
 
 ## Tools Required 
 | Quantity | Tool | 
@@ -78,14 +79,41 @@ This repo includes the full codebase, circuit diagrams, state machine logic, and
 | 1x | 2mm Hex Driver (for M2.5 SHCS) | 
 | 1x | 5mm Nut Driver (for M2.5 Nuts) | 
 | 1x | Small Adjustable Wrench or Parallel Pliers | 
-| 1x | Slotted/Flat Blade Screwdriver or Small Pry Bar | 
+| 1x | 1.8mm Slotted/Flat Blade Screwdriver or Small Pry Bar | 
 
 ## Romi Assembly 
 > Note: The following manual is taken from the ME 4305 Lab Manuals provided by Professor Charlie Refvem throughout the Fall Semester of 2026 at the California Polytechnic State University in San Luis Obispo. 
 
+
+## The Challenge
+The objective of the project was to program an autonomous Romi robot to navigate a course as quickly and reliably as possible. The course combined line following with maneuvers that could not be completed using the line sensor alone.
+
+After starting, Romi performed a lane change and followed the course toward a garage. Inside the garage, the robot had to travel between pillars and approach a wall. It then reversed toward a cross, positioned itself to move a cup toward the goal, and returned toward checkpoint 3.
+
+From checkpoint 3, Romi traveled along a straight section toward a circular loop. After following the loop, it crossed a gap to acquire the exit line and continued through the curved section toward the final checkpoints. At checkpoint 7, Romi turned and reversed toward checkpoint 8.
+
+Completing the course required several sensing and control methods:
+- Line sensing to locate and follow the marked path.
+- Wheel encoders to estimate wheel velocity and traveled distance.
+- IMU heading feedback to control turns and help maintain a desired direction.
+- Ultrasonic ranging to support the garage wall approach.
+- State-based control to select the appropriate action and transition between maneuvers.
+A major challenge was maintaining accuracy when the line sensor was over white space. During these segments, Romi relied on heading and wheel-motion estimates, which could be affected by wheel slip, battery condition, initial placement, and sensor readings.
+
+## What's Unique about My Design? 
+My design combined several feedback methods within a single autonomous mission rather than relying on line following for the entire course. The robot selected its behavior based on its current maneuver and the available sensor information.
+
+The main features of the implementation were:
+1. Different navigation methods for different parts of the track. Romi used line following on marked sections, encoder-based travel for selected distances, IMU heading measurements for turns and straight segments, and ultrasonic sensing during the garage approach.
+2. A state-based mission sequence. The course was divided into smaller maneuvers. Each state commanded a specific action and monitored a condition—such as distance traveled, heading change, line detection, or a sensor reading—before transitioning to the next state.
+3. Independent wheel control. Each wheel had its own motor task and encoder feedback. This allowed the navigation logic to request separate left and right wheel speeds while the wheel controllers regulated the motors.
+4. Line-loss recovery. The mission logic included search and recovery behavior for situations where Romi expected to find a line but detected white space.
+5. Untethered operation. After the program and calibration data were loaded onto the robot, the mission could be started onboard and run without a continuous USB connection.
+6. Memory-conscious MicroPython implementation. Large mission modules were compiled into .mpy files for deployment after memory-allocation issues were encountered during development.
+The project also provided an opportunity to investigate a Bluetooth-based controller. Further development of wireless control is a potential next step; it was not required for the autonomous run described here.
+
 ## Course strategy and sequence
 <img width="2728" height="1016" alt="image" src="https://github.com/user-attachments/assets/e996ef9a-e592-4ce6-972c-b8d910c42f0a" />
-
 **Figure 2** Annotated track map. [Identify the garage, cross, cup, circular loop, CP5–CP8, and the directions of travel.]
 
 Romi was started with the on-board button and ran the sequence automatically. The course was divided into smaller maneuvers so that the robot could use the sensing method best suited to each portion of the track.
@@ -99,31 +127,38 @@ Romi was started with the on-board button and ran the sequence automatically. Th
 
 The exact order and settings should be checked against the final version on the robot, especially if the loop exit or CP7 logic was changed after the supplied code was saved. Distances are estimates based on wheel rotation and can be affected by slip.
 
-## Hardware and sensing
+## System Overview - Hardware and sensing
+Romi is a differential-drive mobile robot with two independently driven wheels. A Nucleo microcontroller runs MicroPython and coordinates the robot’s sensors, motor controllers, and mission logic.
 
-| Component | Role in the project |
+| Component | Function |
 | --- | --- |
-| Romi chassis and two driven wheels | Differential-drive platform for forward, reverse, and turning maneuvers. |
-| Nucleo microcontroller | Runs MicroPython, the cooperative scheduler, and control tasks. |
-| Line-sensor array | Measures reflected light and provides an estimate of the line position relative to the robot. |
-| Wheel encoders | Measure wheel rotation for speed feedback and estimates of distance traveled. |
-| BNO055 IMU | Provides heading feedback for controlled turns and for maintaining a selected heading during straight travel. |
-| Ultrasonic sensor | Measures distance to the garage wall during the garage sequence. |
-| Motor drivers | Apply commands from the wheel controllers to the motors. |
+| STM32 Nucleo | Runs the MicroPython program and coordinates the robot’s tasks. |
+| QTR line-sensor array | Measures surface reflectance and estimates the line’s position relative to the robot. |
+| Left and right encoders | Measure wheel rotation for velocity feedback and travel-distance estimates. |
+| BNO055 IMU | Supplies heading information for turns and heading correction. |
+| Ultrasonic sensor | Provides distance information during the garage maneuver. |
+| Motor drivers | Apply control commands to the left and right motors. |
+| Motors and wheels | Produce the forward, reverse, and turning motion needed to navigate the course. |
 
 ## Wiring Diagram
 <img width="987" height="1307" alt="image" src="https://github.com/user-attachments/assets/99d601a3-246b-427f-82b3-a6d072adc7b5" />
-**Figure 3.** Wiring Diagram. 
+**Figure 3** Wiring Diagram showing the electrical connections between the STM32 Nucleo, motor drivers, encoders, line sensor, IMU, and ultrasonic sensor. The Nucleo receives sensor data, executes the control program, and commands the motor drivers to move Romi through the course.
+
+The two motor drivers each use pulse-width modulation (PWM), a direction signal, and an enable signal to control a wheel motor. The corresponding wheel encoders provide position measurements that are used to estimate wheel speed and distance traveled.
+
+The QTR reflectance sensor array connects to analog inputs on the Nucleo. The BNO055 IMU communicates with the microcontroller to provide heading measurements. The ultrasonic sensor provides a distance measurement during the garage maneuver. All devices share a common ground.
+
+The following tables summarize the connections shown in the diagram. The final connections should be checked against the physical robot and the pin definitions in the final code.
 
 ### Table 1. Motors and Encoders
 
-| Component | Component label | Nucleo pin |
+| Component | Signal | Nucleo pin |
 | --- | --- | --- |
 | Left motor driver | PWM | PA8 |
-| Left motor driver | DIR | PB5 |
+| Left motor driver | Direction | PB5 |
 | Left motor driver | nSLEEP | PB10 |
 | Right motor driver | PWM | PA10 |
-| Right motor driver | DIR | PB4 |
+| Right motor driver | Direction | PB4 |
 | Right motor driver | nSLEEP | PB3 |
 | Left encoder | Channel A | PC6 |
 | Left encoder | Channel B | PC7 |
@@ -132,7 +167,7 @@ The exact order and settings should be checked against the final version on the 
 
 ### Table 2. Line Sensor
 
-The 13-channel Pololu QTR-HD-13A line sensor uses the following mapping:
+The 13-channel Pololu QTR-HD-13A sensor array uses the following channel-to-pin mapping in the inspected line-sensor source file:
 
 | Sensor channel | Nucleo pin | Sensor channel | Nucleo pin |
 | --- | --- | --- | --- |
@@ -142,36 +177,38 @@ The 13-channel Pololu QTR-HD-13A line sensor uses the following mapping:
 | 4 | PB0 | 11 | PC3 |
 | 5 | PC1 | 12 | PC4 |
 | 6 | PC0 | 13 | PC5 |
-| 7 | PA7 |  |  |
+| 7 | PA7 | — | — |
 
 ### Table 3. BNO055 IMU Sensor 
 
-| IMU pin | Nucleo connection |
+| Signal | Nucleo pin |
 |---|---|
-| SCL | **PB13** |
-| SDA | **PB14** |
+| SCL | PB13 |
+| SDA | PB14 |
 | GND | GND |
 | VIN | 3V3 | 
 | RST | Left unconnected | 
 
-### Table 4. Ultrasonic sensor 
+### Table 4. HC-SR04 Ultrasonic Sensor 
 
-| Ultrasonic signal | Nucleo pin |
+| Signal | Nucleo pin |
 |---|---|
-| TRIG | **PC8** |
-| ECHO | **PC9** |
+| TRIG | PC8 |
+| ECHO | PC9 |
 | VIN | 5V | 
 |GND | GND | 
 
-## The Challenge
-
-## What's Unique about Our Design? 
-
-## Sytem Overview
-
 ## Software architecture
 
-The software is organized as cooperative tasks. Each task performs a portion of its work and yields so that the scheduler can run other ready tasks. Shared variables and requests allow the tasks to exchange information without combining the entire project into one blocking program.
+The software is organized into cooperative tasks. The user task handles start and stop commands, the mission task coordinates the overall sequence, and the line and mission logic determine the wheel-speed requests for the active maneuver. The two motor tasks use encoder feedback to regulate the individual wheel speeds.
+
+A typical control sequence is:
+1. Sensors provide line position, wheel motion, heading, or distance information.
+2. The active mission state determines the appropriate maneuver.
+3. The navigation controller requests left and right wheel velocities.
+4. The wheel controllers compare requested and measured wheel velocities.
+5. The motor drivers apply the resulting motor commands.
+6. Updated sensor readings provide feedback for the next control cycle.
 
 ### Table 5. Tasks and Responsibilities
 
@@ -306,9 +343,142 @@ The output is limited to the allowed range. The controller conditionally updates
 **Figure 11** IMU heading-hold controller block diagram with both wheel controllers and encoder-feedback loops, used during straight driving and turns. Romi maintains a selected heading during straight segments, including the garage approach and cup reversal. Romi's IMU-controlled turns use separate state logic that compares a heading change with a turn target and commands a turn until a target is reached. Heading hold helps Romi maintain the heading it was given. It does not by itself correct a sideways offset from a line or guarantee that the initial heading was aligned with the track. Romi compares a stored target heading with the current BNO055 heading and adjusts the two wheel-speed requests. A bounded correction adjusts the left and right wheel-speed requests, while the inner, independent encoder-feedback controllers regulate both wheel individual speeds as Romi maintains the selected heading. 
 
 ## IR Centroid and PID Calculations and Explanation 
+### Measuring line position
+The QTR-HD-13A sensor array uses 13 infrared reflectance sensors to measure the surface beneath Romi. Each channel produces a reading that is compared with previously recorded black and white calibration values.
+
+For sensor channel \(i\), the inspected driver calculates a normalized black-line weight using:
+\[
+w_i =
+\operatorname{clip}
+\left(
+\frac{r_i-r_{i,\mathrm{white}}}
+{r_{i,\mathrm{black}}-r_{i,\mathrm{white}}},
+0,1
+\right)
+\]
+where:
+- \(r_i\) is the current sensor reading.
+- \(r_{i,\mathrm{white}}\) is the calibrated white-surface reading.
+- \(r_{i,\mathrm{black}}\) is the calibrated black-surface reading.
+- \(w_i\) is the normalized weight, limited to the range from 0 to 1.
+A larger weight indicates that the sensor is detecting a surface closer to its calibrated black reading. Because each channel is calibrated individually, the calculation helps account for differences between sensors.
+
+The line position, or centroid, is calculated as a weighted average of the sensor positions:
+\[
+x_c = \frac{\sum_{i=1}^{13} x_i w_i}{\sum_{i=1}^{13} w_i}
+\]
+Here, \(x_i\) is the lateral position of sensor \(i\), and \(x_c\) is the estimated line position relative to the center of the array. In the inspected driver, the sensor positions range from \(-24\) mm to \(+24\) mm in 4 mm increments.
+
+If the total weight is zero, the centroid is undefined. The program can then treat the line as undetected and use the appropriate search or recovery behavior.
+
+### Example centroid calculation
+Suppose three adjacent sensors have the following positions and normalized weights:
+Sensor position \(x_i\)	Weight \(w_i\)
+\(-4\) mm	0.2
+\(0\) mm	0.8
+\(+4\) mm	0.4
+The estimated centroid is:
+\[
+x_c =
+\frac{(-4)(0.2)+(0)(0.8)+(4)(0.4)}
+{0.2+0.8+0.4}
+\approx 0.57\text{ mm}
+\]
+This example places the estimated line slightly on the positive side of the sensor center. The direction Romi turns for a positive centroid depends on the sensor orientation, motor wiring, and sign convention used in the program.
+
+### Line-following control
+The inspected taskline.py uses proportional control to adjust the wheel-speed requests based on the centroid:
+\[
+u_{\mathrm{line}} = K_{\mathrm{line}}x_c
+\]
+\[
+\omega_{L,\mathrm{ref}} =
+\omega_{\mathrm{base}} + u_{\mathrm{line}}
+\]
+\[
+\omega_{R,\mathrm{ref}} =
+\omega_{\mathrm{base}} - u_{\mathrm{line}}
+\]
+where:
+- \(K_{\mathrm{line}}\) is the proportional line-following gain.
+- \(\omega_{\mathrm{base}}\) is the requested base wheel speed.
+- \(\omega_{L,\mathrm{ref}}\) and \(\omega_{R,\mathrm{ref}}\) are the requested left and right wheel speeds.
+- \(u_{\mathrm{line}}\) is the differential correction.
+When the centroid moves away from the sensor center, the controller changes the wheel-speed requests in opposite directions. The resulting difference in wheel speeds causes Romi to steer toward the line.
+
+A larger gain produces a stronger correction for the same centroid error, but too much gain can cause oscillation or make the robot overshoot the line.
+
+### Wheel-velocity PI control
+The line controller produces wheel-speed requests; separate wheel controllers then regulate the actual motor speeds. For each wheel, the velocity error is:
+\[
+e_{\omega}[k] =
+\omega_{\mathrm{ref}}[k] -
+\omega_{\mathrm{measured}}[k]
+\]
+The inspected ClosedLoop.py calculates an unsaturated control effort using proportional and integral terms:
+\[
+V_{\mathrm{raw}}[k] =
+K_p e_{\omega}[k] + I[k]
+\]
+When integration is allowed, the integral state is updated as:
+\[
+I[k+1] = I[k] + K_{i,s}e_{\omega}[k]
+\]
+The requested effort is limited to the configured output range. Conditional integration reduces integral windup when the requested output is saturated.
+
+The proportional term responds to the current velocity error, while the integral term accumulates error over time to help reduce persistent differences between the requested and measured wheel speeds. This is a PI controller: the inspected implementation does not include a derivative term.
+
+### IMU Heading Correction 
+For maneuvers that require Romi to hold a heading, the controller compares the desired heading with the IMU measurement. Because headings wrap around, the difference should be interpreted as a wrapped angular error:
+\[
+e_{\psi} = \operatorname{wrap}(\psi_{\mathrm{target}}-\psi)
+\]
+A heading correction can then change the left and right wheel-speed requests in opposite directions. This helps Romi maintain the selected orientation while traveling through sections such as the garage.
+
+The exact heading-control gain, correction limits, and sign convention should be taken from the final taskline.py or mission3.py before adding numerical values.
 
 ## Kinematics of the Romi Robot 
+Romi uses differential drive: its motion depends on the velocities of its left and right wheels. If both wheels travel at the same speed in the same direction, Romi moves approximately straight. If the wheels travel at different speeds, Romi follows a curved path. If they turn in opposite directions, Romi can rotate approximately in place.
 
+Let:
+- \(r\) = wheel radius.
+- \(b\) = distance between the centers of the left and right wheels.
+- \(\omega_L\), \(\omega_R\) = left and right wheel angular velocities.
+- \(v\) = forward velocity of the robot’s center.
+- \(\dot{\psi}\) = robot yaw rate.
+The forward velocity is:
+\[
+v = \frac{r}{2}\left(\omega_R+\omega_L\right)
+\]
+Using the convention that positive yaw is counterclockwise, the angular velocity is:
+\[
+\dot{\psi} = \frac{r}{b}\left(\omega_R-\omega_L\right)
+\]
+These equations describe the connection between individual wheel speeds and robot motion. The actual signs used in software depend on how the encoders, motors, and heading measurements are configured.
+
+### Estimating distance from encoder motion
+If the wheel angular displacements over a maneuver are \(\Delta\theta_L\) and \(\Delta\theta_R\), an estimate of the robot’s forward displacement is:
+\[
+\Delta s \approx
+\frac{r}{2}
+\left(
+\Delta\theta_L+\Delta\theta_R
+\right)
+\]
+This estimate is useful for fixed-distance portions of the mission, including segments where the line sensor cannot detect a line. Its accuracy depends on the wheel-radius estimate and assumes the wheels roll without significant slip.
+
+For example, if both wheels rotate by \(5\) radians and the wheel radius is \(0.035\) m, the estimated travel is:
+\[
+\Delta s =
+\frac{0.035}{2}(5+5)
+= 0.175\text{ m}
+\]
+This numerical example illustrates the calculation; the wheel radius used for the final robot should be taken from the final program or a measurement.
+
+### Turning and heading feedback
+In an ideal in-place turn, the wheels rotate in opposite directions. In practice, differences in traction, motor response, and battery condition can cause the actual rotation to differ from an encoder-only estimate. Romi therefore uses IMU heading feedback for selected turns and heading corrections.
+
+The IMU can help maintain or reach a desired orientation, but it does not directly measure lateral position. A robot that starts offset from the desired path can remain offset even while holding a consistent heading.
 
 ## Testing, tuning, and troubleshooting
 
