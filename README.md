@@ -385,7 +385,10 @@ A larger weight indicates that the sensor is detecting a surface closer to its c
 
 The line position, or centroid, is calculated as a weighted average of the sensor positions:
 
-$$x_c = \frac{\sum_{i=1}^{13} x_i w_i}{\sum_{i=1}^{13} w_i}$$
+$$
+x_c = \frac{\sum_{i=1}^{13} x_i w_i}
+{\sum_{i=1}^{13} w_i}
+$$
 
 Here, $$(x_i\)$$ is the lateral position of sensor $$(i\)$$, and $$(x_c\)$$ is the estimated line position relative to the center of the array. In the inspected driver, the sensor positions range from $$(-24\)$$ mm to $$(+24\)$$ mm in 4 mm increments.
 
@@ -412,13 +415,15 @@ The inspected taskline.py uses proportional control to adjust the wheel-speed re
 
 $$u_{\mathrm{line}} = K_{\mathrm{line}}x_c$$
 
+$$
+\omega_{L,\mathrm{ref}} =
+\omega_{\mathrm{base}} + u_{\mathrm{line}}
+$$
 
-$$omega_{L,\mathrm{ref}} =
-\omega_{\mathrm{base}} + u_{\mathrm{line}}$$
-
-
-$$omega_{R,\mathrm{ref}} =
-\omega_{\mathrm{base}} - u_{\mathrm{line}}$$
+$$
+\omega_{R,\mathrm{ref}} =
+\omega_{\mathrm{base}} - u_{\mathrm{line}}
+$$
 
 where:
 - $$(K_{\mathrm{line}}\)$$ is the proportional line-following gain.
@@ -471,22 +476,26 @@ Let:
 
 The forward velocity is:
 
-$$v = \frac{r}{2}\left(\omega_R+\omega_L\right)$$
+$$
+v = \frac{r}{2}\left(\omega_R+\omega_L\right)
+$$
 
 Using the convention that positive yaw is counterclockwise, the angular velocity is:
 
-$$dot{\psi} = \frac{r}{b}\left(\omega_R-\omega_L\right)$$
+$$
+\dot{\psi} = \frac{r}{b}(\omega_R-\omega_L)
+$$
 
 These equations describe the connection between individual wheel speeds and robot motion. The actual signs used in software depend on how the encoders, motors, and heading measurements are configured.
 
 ### Estimating distance from encoder motion
 If the wheel angular displacements over a maneuver are $$(\Delta\theta_L\)$$ and $$(\Delta\theta_R\)$$, an estimate of the robot’s forward displacement is:
 
-$$Delta s \approx
+$$
+\Delta s \approx
 \frac{r}{2}
-\left(
-\Delta\theta_L+\Delta\theta_R
-\right)$$
+\left(\Delta\theta_L+\Delta\theta_R\right)
+$$
 
 This estimate is useful for fixed-distance portions of the mission, including segments where the line sensor cannot detect a line. Its accuracy depends on the wheel-radius estimate and assumes the wheels roll without significant slip.
 
