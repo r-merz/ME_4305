@@ -248,7 +248,10 @@ Each motor task uses encoder-based wheel-speed measurements and a closed-loop ve
 
 The output is limited to the allowed range. The controller conditionally updates the integral term to reduce windup when the requested output saturates. This inner loop helps the wheels reach their requested velocities while the higher-level line and heading controllers decide what those requests should be. Confirm the deployed gains and whether the integral gain was enabled in the final run before reporting their numerical values.
 
-[Add a control block diagram showing the line or heading controller, requested wheel speeds, the two wheel controllers, motors, encoders, and sensor feedback.]
+<img width="2985" height="1580" alt="image" src="https://github.com/user-attachments/assets/e6232053-7afb-49e7-89e7-801510a5d6a8" />
+**Figure 10** Line-following and wheel-speed control block diagram showing the line controller, requested wheel speeds, the two wheel controls, motors, encoders, and sensor feedback for left and right wheels. The line sensor estimates the line centroid, and the line controller adjusts the left and right wheel-speed requests around a base speed. Each motor task compares its requested speed with encoder-based velocity feedback and updates motor effort. The line controller converts the signed centroid into a steering correction. The mixer combines correction with the base speed to produce a request for each wheel. Each wheel controller compares its request with encoder-measured speed and commands its motor. The two motors move Romi, changing what the line sensor measures and closing the outer loop. This shows the normal encoder-measured velocity mode. The wheel controllers are P controllers, although PI control is supported. 
+
+**Figure 11** IMU heading-control path block diagram, used during straight driving and turns. 
 
 ## Testing, tuning, and troubleshooting
 
@@ -261,7 +264,7 @@ Another challenge was **latency between mission stages**. Diagnostic messages sh
 The project also encountered **MicroPython memory limits** during initialization. Compiled modules were used as part of the deployed software arrangement. The final repository should identify which source files are compiled, how to rebuild them, and the MicroPython/`mpy-cross` versions used so that the deployed configuration can be reproduced.
 
 <img width="1064" height="304" alt="image" src="https://github.com/user-attachments/assets/c5acec20-3aa3-4a88-8eee-9fa892894aa6" />
-**Fig #.**Final scheduler profiling snapshot with reported periods, priorities, and largest observed update gaps. Add a plot or other measured evidence if available.
+**Fig #.**Final scheduler profiling snapshot with reported periods, priorities, and largest observed update gaps. Add a plot or other measured evidence if available. Add a profiler snapshot from a representative run and explain the task periods, priorities, and observed motor-update gaps.
 
 ## Results and demonstration
 
@@ -270,7 +273,7 @@ The project also encountered **MicroPython memory limits** during initialization
 **Table 6.** Trial Results 
 | Run | Date / video | Outcome | Recorded time | Observations and penalties |
 | --- | --- | --- | --- | --- |
-| Official demonstration | [Add] | [Add] | [Add] | [Add] |
+| Official demonstration | 12/18 / [Official Demo Video] (https://youtube.com/shorts/UUqvkD3PhsI) | Completed entire track | 1:30| No penalties, cup inside dotted circle. First trial during demo day failed due to batteries. This is the second attempt on demo day. |
 | Additional trial 1 | 12/16 / [Trial 1 Video](https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FTrial2.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQoZN9NS46uWTLVYHIddB__EEgUDJ--mdYYOGSHiRpivFmFd6w)| Best run, Completed entire track | 1:47 | No penalties, cup inside dotted circle
 | Additional trial 2 | 12/16 / [Trial 2 Video](https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FTrial3.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQrLVTArrNPCTKFAaXpc7eDdEgUDEH6Myad15Rqxh0Bc__C2PQ) | Best run and second best time, completed entire track | 1:43 | No penalties, cup inside dotted circle|
 | Additional trial 3 | 12/16 / [Trial 3 Video](https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FTrial4.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQrsViM0I9QlTpwYXhdbkakJEgUDHgbAKloITB8SrjGKTul8Dw) | Best run and best time, completed entire track | 1:34 | No penalties, cup inside dotted circle |
