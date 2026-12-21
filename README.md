@@ -19,27 +19,29 @@ The objective was to complete the course reliably and accurately while reducing 
 This repo includes the full **codebase, circuit diagrams, state machine logic,** and **test results.** Below you will find a structured breakdown of my implementation, challenges, and optimizations. 
 
 ## Table of Contents
-* [Required Parts and Materials](#required-parts-and-materials)
-* [Miscallaneous Components](#miscallaneuous-components)
-* [Tools Required](#tools-required)
-* [Romi Assembly](#romi-assembly)
-* [Wiring Diagram](#wiring-diagram)
-* [The Challenge](#the-challenge)
-* [What's Unique about My Design?](#what's-unique-about-my-design)
-* [System Overview](#system-overview)
-* [IR Centroid](ir-centroid)
-* [Kinematics of the Romi Robot](#kinematics-of-the-romi-robot)
-* [Task Diagrams & Descriptions](#task-diagrams--descriptions)
-    * [Task Diagram](#task-diamgram)
-* [Finite State Machines (FSMs)](#finite-state-machines-(fsms))
-    * [Closed-Loop Task FSM](#closed-loop-task-fsm)
-    * [Ultrasonic Sensor Task FSM](#ultrasonic-sensor-task-fsm)
-    * [TaskMission FSM](#taskmission-fsm)
-* [Using the Code](#using-the-code)
-* [Conclusion and Results](#conclusion-and-results)
+
+- [Project Overview](#project-overview)
+- [Required Parts and Materials](#required-parts-and-materials)
+- [Romi Assembly](#romi-assembly)
+- [The Challenge](#the-challenge)
+- [Course Strategy and Sequence](#course-strategy-and-sequence)
+- [System Overview](#system-overview)
+- [Wiring Diagram](#wiring-diagram)
+- [Software Architecture](#software-architecture)
+- [Task Diagram](#task-diagram)
+- [Source-File Guide](#source-file-guide)
+- [Finite State Machines](#finite-state-machines)
+- [Control Theory and Implementation](#control-theory-and-implementation)
+- [IR Centroid and Feedback Control](#ir-centroid-and-feedback-control)
+- [Kinematics of the Romi Robot](#kinematics-of-the-romi-robot)
+- [Testing, Tuning, and Troubleshooting](#testing-tuning-and-troubleshooting)
+- [Results and Demonstration](#results-and-demonstration)
+- [Limitations and Future Improvements](#limitations-and-future-improvements)
+- [Using the Code](#using-the-code)
+- [Conclusion and Results](#conclusion-and-results)
 
 <img width="998" height="1194" alt="image" src="https://github.com/user-attachments/assets/b2315b38-9498-4590-9e16-1c6421a50aaf" /> 
-
+<img width="944" height="1146" alt="image" src="https://github.com/user-attachments/assets/856d07e2-f434-4f60-b1c8-fb4ad500fe33" />
 **Figure 1** Completed Romi with STM32 Nucleo microcontroller, ShoeOfBrian, motor driver, Arduino UNO HC-SR04 ultrasonic sensor, QTR line sensor, and IMU sensor. 
 
 ## Required Parts and Materials 
@@ -198,6 +200,15 @@ The 13-channel Pololu QTR-HD-13A sensor array uses the following channel-to-pin 
 | VIN | 5V | 
 |GND | GND | 
 
+### Nucleo pinout reference
+
+The following reference shows the Nucleo-L476RG Arduino and Morpho
+header pin locations and alternate functions:
+
+[Nucleo-L476RG pinout reference — MicroControllersTech](https://microcontrollerstech.com/nucleo-l476rg-pinout/)
+
+The wiring diagram and tables above describe the connections used for this Romi. The general pinout reference can be used to locate the corresponding pins on the Nucleo headers.
+
 ## Software architecture
 
 The software is organized into cooperative tasks. The user task handles start and stop commands, the mission task coordinates the overall sequence, and the line and mission logic determine the wheel-speed requests for the active maneuver. The two motor tasks use encoder feedback to regulate the individual wheel speeds.
@@ -257,10 +268,14 @@ Timeouts and line-loss checks provide ways to stop or recover when an expected e
 
 ## Finite State Machines (FSMs)
 
-## Closed-Loop Task FSM 
+## TaskMotor FSM and Wheel-Velocity Controller
 
 <img width="2080" height="1338" alt="image" src="https://github.com/user-attachments/assets/6fe7396e-c0f8-4b68-bca7-9334dc5e0360" />
 **Figure 5** TaskMotor FSM. WAIT waits for a following command or wheel-test request. FOLLOW reads encoder, calculculates wheel velocity, and updates motor effort using line_setpoint_rad_s. TEST runs the requested motor test and records its measurements. Line following condition takes precedence over a test request in WAIT. The arrows into WAIT describe the software's return to its waiting state and does not mean the program restarts after shutdown. 
+
+Each wheel has a TaskMotor instance that manages its operating state, reads its encoder, and commands its motor. During closed-loop operation, TaskMotor calls the `ClosedLoop` controller to calculate the motor effort from the requested and measured wheel velocities.
+
+`ClosedLoop.py` is a controller class called by TaskMotor rather than a separately scheduled task. Its integral value is retained between updates, and its reset method clears that value when requested. Figure 5 therefore shows the task-level states, while the wheel-control block diagram shows the feedback calculation performed within closed-loop operation.
 
 ## TaskMission FSM
 <img width="1882" height="1414" alt="image" src="https://github.com/user-attachments/assets/2fc52c89-0428-4831-849a-91183bf63863" />
@@ -297,9 +312,10 @@ MISSION4_EXIT_SEARCH uses IMU heading to align Romi for the loop exit. MISSION4_
 
 The line array measures reflected light at several locations across the front of the robot. After calibration, the sensor readings are used to calculate a weighted line centroid. In general form,
 
-\[
- x_{line}=\frac{\sum_i w_i x_i}{\sum_i w_i},
-\]
+$$
+ x_{line}=\frac{\sum_i w_i x_i}{\sum_i w_i}
+$$
+
 
 where \(x_i\) is the position of sensor element \(i\) and \(w_i\) is its line-detection weight. A centroid away from the desired sensor center indicates a lateral line-following error. If the sensor array does not detect enough line signal, the navigation logic treats the line as lost rather than relying on an invalid centroid.
 
@@ -311,7 +327,7 @@ self._set_wheels(self.base_speed + correction,
                  self.base_speed - correction)
 ```
 
-The common base speed moves Romi along the course, while the difference between the two wheel requests steers it toward the line. The motor tasks then work to make the actual wheel speeds match those requests. [Confirm this excerpt and its variable names against your final file.]
+The common base speed moves Romi along the course, while the difference between the two wheel requests steers it toward the line. The motor tasks then work to make the actual wheel speeds match those requests.
 
 ### Heading and distance feedback
 
@@ -319,9 +335,9 @@ The IMU is used to measure a change in heading relative to a recorded starting h
 
 Wheel encoders provide a travel estimate. For left and right wheel angular displacements \(\Delta\theta_L\) and \(\Delta\theta_R\), with effective wheel radius \(r\), the estimated distance along the robot's path is
 
-\[
+$$
  d \approx \frac{r}{2}(\Delta\theta_L+\Delta\theta_R).
-\]
+$$
 
 This estimate is useful for the garage, cup, gap, and checkpoint maneuvers, but it measures wheel rotation rather than the robot's exact position on the floor. Wheel slip, uneven contact, and uncertainty in wheel radius can therefore cause the estimated and actual positions to differ.
 
@@ -329,25 +345,27 @@ This estimate is useful for the garage, cup, gap, and checkpoint maneuvers, but 
 
 Each motor task uses encoder-based wheel-speed measurements and a closed-loop velocity controller. The supplied `ClosedLoop.py` implements a proportional–integral (PI) form:
 
-\[
+$$
  e_k=\omega_{request,k}-\omega_{measured,k},\qquad
  u_k=K_p e_k+I_k.
-\]
+$$
 
 The output is limited to the allowed range. The controller conditionally updates the integral term to reduce windup when the requested output saturates. This inner loop helps the wheels reach their requested velocities while the higher-level line and heading controllers decide what those requests should be. Confirm the deployed gains and whether the integral gain was enabled in the final run before reporting their numerical values.
 
 <img width="2985" height="1580" alt="image" src="https://github.com/user-attachments/assets/e6232053-7afb-49e7-89e7-801510a5d6a8" />
-**Figure 10** Line-following and wheel-speed control block diagram showing the line controller, requested wheel speeds, the two wheel controls, motors, encoders, and sensor feedback for left and right wheels. The line sensor estimates the line centroid, and the line controller adjusts the left and right wheel-speed requests around a base speed. Each motor task compares its requested speed with encoder-based velocity feedback and updates motor effort. The line controller converts the signed centroid into a steering correction. The mixer combines correction with the base speed to produce a request for each wheel. Each wheel controller compares its request with encoder-measured speed and commands its motor. The two motors move Romi, changing what the line sensor measures and closing the outer loop. This shows the normal encoder-measured velocity mode. The wheel controllers are P controllers, although PI control is supported. 
+**Figure 10** Line-following and wheel-speed control block diagram showing the line controller, requested wheel speeds, the two wheel controls, motors, encoders, and sensor feedback for left and right wheels. The line sensor estimates the line centroid, and the line controller adjusts the left and right wheel-speed requests around a base speed. Each motor task compares its requested speed with encoder-based velocity feedback and updates motor effort. The line controller converts the signed centroid into a steering correction. The mixer combines correction with the base speed to produce a request for each wheel. Each wheel controller compares its request with encoder-measured speed and commands its motor. The two motors move Romi, changing what the line sensor measures and closing the outer loop. This shows the normal encoder-measured velocity mode. The wheel controllers are P controllers, although PI control is supported. ClosedLoop.py supports PI control, but the available main.py initializes ki_s to 0.00, which makes the wheel controller P-only for that configuration. The ClosedLoop class supports proportional–integral control and output limiting. In the inspected configuration, the integral gain is set to zero, so the wheel-velocity controllers operate as proportional controllers. Verify the final deployed gains before reporting them as demonstration settings.
 
 <img width="3140" height="1580" alt="image" src="https://github.com/user-attachments/assets/a542ea4b-47f8-4e21-86c6-c6d8304de570" />
 **Figure 11** IMU heading-hold controller block diagram with both wheel controllers and encoder-feedback loops, used during straight driving and turns. Romi maintains a selected heading during straight segments, including the garage approach and cup reversal. Romi's IMU-controlled turns use separate state logic that compares a heading change with a turn target and commands a turn until a target is reached. Heading hold helps Romi maintain the heading it was given. It does not by itself correct a sideways offset from a line or guarantee that the initial heading was aligned with the track. Romi compares a stored target heading with the current BNO055 heading and adjusts the two wheel-speed requests. A bounded correction adjusts the left and right wheel-speed requests, while the inner, independent encoder-feedback controllers regulate both wheel individual speeds as Romi maintains the selected heading. 
 
-## IR Centroid and PID Calculations and Explanation 
+## IR Centroid and Feedback Control
+In the inspected code, line following is proportional, and the wheel-controller class supports PI.
+
 ### Measuring line position
 The QTR-HD-13A sensor array uses 13 infrared reflectance sensors to measure the surface beneath Romi. Each channel produces a reading that is compared with previously recorded black and white calibration values.
 
 For sensor channel \(i\), the inspected driver calculates a normalized black-line weight using:
-\[
+$$
 w_i =
 \operatorname{clip}
 \left(
@@ -355,24 +373,28 @@ w_i =
 {r_{i,\mathrm{black}}-r_{i,\mathrm{white}}},
 0,1
 \right)
-\]
+$$
+
 where:
+$$
 - \(r_i\) is the current sensor reading.
 - \(r_{i,\mathrm{white}}\) is the calibrated white-surface reading.
 - \(r_{i,\mathrm{black}}\) is the calibrated black-surface reading.
 - \(w_i\) is the normalized weight, limited to the range from 0 to 1.
+$$
 A larger weight indicates that the sensor is detecting a surface closer to its calibrated black reading. Because each channel is calibrated individually, the calculation helps account for differences between sensors.
 
 The line position, or centroid, is calculated as a weighted average of the sensor positions:
-\[
+$$
 x_c = \frac{\sum_{i=1}^{13} x_i w_i}{\sum_{i=1}^{13} w_i}
-\]
+$$
 Here, \(x_i\) is the lateral position of sensor \(i\), and \(x_c\) is the estimated line position relative to the center of the array. In the inspected driver, the sensor positions range from \(-24\) mm to \(+24\) mm in 4 mm increments.
 
 If the total weight is zero, the centroid is undefined. The program can then treat the line as undetected and use the appropriate search or recovery behavior.
 
 ### Example centroid calculation
 Suppose three adjacent sensors have the following positions and normalized weights:
+$$
 Sensor position \(x_i\)	Weight \(w_i\)
 \(-4\) mm	0.2
 \(0\) mm	0.8
@@ -383,22 +405,24 @@ x_c =
 \frac{(-4)(0.2)+(0)(0.8)+(4)(0.4)}
 {0.2+0.8+0.4}
 \approx 0.57\text{ mm}
-\]
+$$
 This example places the estimated line slightly on the positive side of the sensor center. The direction Romi turns for a positive centroid depends on the sensor orientation, motor wiring, and sign convention used in the program.
 
 ### Line-following control
 The inspected taskline.py uses proportional control to adjust the wheel-speed requests based on the centroid:
-\[
+$$
 u_{\mathrm{line}} = K_{\mathrm{line}}x_c
-\]
-\[
+$$
+
+$$
 \omega_{L,\mathrm{ref}} =
 \omega_{\mathrm{base}} + u_{\mathrm{line}}
-\]
-\[
+$$
+
+$$
 \omega_{R,\mathrm{ref}} =
 \omega_{\mathrm{base}} - u_{\mathrm{line}}
-\]
+$$
 where:
 - \(K_{\mathrm{line}}\) is the proportional line-following gain.
 - \(\omega_{\mathrm{base}}\) is the requested base wheel speed.
@@ -410,35 +434,38 @@ A larger gain produces a stronger correction for the same centroid error, but to
 
 ### Wheel-velocity PI control
 The line controller produces wheel-speed requests; separate wheel controllers then regulate the actual motor speeds. For each wheel, the velocity error is:
-\[
+$$
 e_{\omega}[k] =
 \omega_{\mathrm{ref}}[k] -
 \omega_{\mathrm{measured}}[k]
-\]
+$$
+
 The inspected ClosedLoop.py calculates an unsaturated control effort using proportional and integral terms:
-\[
+$$
 V_{\mathrm{raw}}[k] =
 K_p e_{\omega}[k] + I[k]
-\]
+$$
+
 When integration is allowed, the integral state is updated as:
-\[
+$$
 I[k+1] = I[k] + K_{i,s}e_{\omega}[k]
-\]
+$$
 The requested effort is limited to the configured output range. Conditional integration reduces integral windup when the requested output is saturated.
 
 The proportional term responds to the current velocity error, while the integral term accumulates error over time to help reduce persistent differences between the requested and measured wheel speeds. This is a PI controller: the inspected implementation does not include a derivative term.
 
 ### IMU Heading Correction 
 For maneuvers that require Romi to hold a heading, the controller compares the desired heading with the IMU measurement. Because headings wrap around, the difference should be interpreted as a wrapped angular error:
-\[
+$$
 e_{\psi} = \operatorname{wrap}(\psi_{\mathrm{target}}-\psi)
-\]
+$$
 A heading correction can then change the left and right wheel-speed requests in opposite directions. This helps Romi maintain the selected orientation while traveling through sections such as the garage.
 
 The exact heading-control gain, correction limits, and sign convention should be taken from the final taskline.py or mission3.py before adding numerical values.
 
 ## Kinematics of the Romi Robot 
 Romi uses differential drive: its motion depends on the velocities of its left and right wheels. If both wheels travel at the same speed in the same direction, Romi moves approximately straight. If the wheels travel at different speeds, Romi follows a curved path. If they turn in opposite directions, Romi can rotate approximately in place.
+
 
 Let:
 - \(r\) = wheel radius.
@@ -447,32 +474,32 @@ Let:
 - \(v\) = forward velocity of the robot’s center.
 - \(\dot{\psi}\) = robot yaw rate.
 The forward velocity is:
-\[
+$$
 v = \frac{r}{2}\left(\omega_R+\omega_L\right)
-\]
+$$
 Using the convention that positive yaw is counterclockwise, the angular velocity is:
-\[
+$$
 \dot{\psi} = \frac{r}{b}\left(\omega_R-\omega_L\right)
-\]
+$$
 These equations describe the connection between individual wheel speeds and robot motion. The actual signs used in software depend on how the encoders, motors, and heading measurements are configured.
 
 ### Estimating distance from encoder motion
 If the wheel angular displacements over a maneuver are \(\Delta\theta_L\) and \(\Delta\theta_R\), an estimate of the robot’s forward displacement is:
-\[
+$$
 \Delta s \approx
 \frac{r}{2}
 \left(
 \Delta\theta_L+\Delta\theta_R
 \right)
-\]
+$$
 This estimate is useful for fixed-distance portions of the mission, including segments where the line sensor cannot detect a line. Its accuracy depends on the wheel-radius estimate and assumes the wheels roll without significant slip.
 
 For example, if both wheels rotate by \(5\) radians and the wheel radius is \(0.035\) m, the estimated travel is:
-\[
+$$
 \Delta s =
 \frac{0.035}{2}(5+5)
 = 0.175\text{ m}
-\]
+$$
 This numerical example illustrates the calculation; the wheel radius used for the final robot should be taken from the final program or a measurement.
 
 ### Turning and heading feedback
@@ -523,23 +550,26 @@ Future improvements could include more robust detection of the loop exit and che
 
 Future work includes improving loop-exit and checkpoint recognition, testing battery and starting-position sensitivity, and profiling the cooperative scheduler before further speed increases. Another direction is to further develop the Bluetooth controller for untethered commands and diagnostic telemetry. This could allow mission state, line position, IMU heading, and fault messages to be monitored during a run without a USB cable. The interface should be tested for connection reliability, loss-of-connection behavior, and stop-command response. USB-based firmware upload remained part of the documented workflow; wireless firmware flashing is a separate future capability.
 
-## Repository and acknowledgments
-
-The project source and supporting files are available in [my ME 4305 repository](https://github.com/r-merz/ME_4305). 
-
-[Credit course materials, starter code or libraries, collaborators, and any external resources actually used. Identify your individual contributions accurately.]
-
 ---
 ## Using the Code 
 Notes: 
 1) Due to connectivity issues with the ShoeOfBrian board, all tests were run by directly connecting to the USB port on the STM32 Nucleo board and using the mpremote connect command in the terminal on MacOS to upload all files (e.g. mpremote connect /dev/cu.usbmodem1103 fs cp main.py :main.py where usbmodem1103 is the communication port that the Nucleo is connected to, cp for copy, main.py is the name of the actual file, and :main.py is the name of the file you would like to have it saved as or registered to in the Nucleo board). The jumper was kept in the U5V position for both upload and tethered testing. Instead of referencing the USB VCP virtual communication port in the code, UART was used. PuTTY was used to run all flashed files.
 2) For untethered testing, make sure to switch the turn of the motor driver board first, disconnect the USB cable, and move the jumper over to the E5V position. After turning on the motor driver board and pressing the blue reset button 1-3 times, Romi should begin its pre-programmed sequence.
-3) All files and commands are for MacOS. 
+3) All files and commands are for MacOS. The source files are located within the src folder. 
 
 # Hardware Setup 
 The tested platform consists of a differential-drive Romi chassis with wheel encoders and motor drivers, a Nucleo-L476RG running MicroPython, a line-sensor array, a BNO055 IMU, and an ultrasonic sensor. The blue Nucleo button initiates the automatic run. A USB data connection is used to upload files and inspect serial output; the course run is performed untethered.
 
 The wiring diagram and pin table document the connections used for this robot. Before running another robot, verify motor polarity, encoder channels and signs, line-sensor channel order, IMU mounting and I²C wiring, ultrasonic wiring, power, and common ground.
+
+### Firmware and runtime dependencies
+
+Romi runs MicroPython on an STM32 Nucleo-L476RG. The application uses board-specific MicroPython modules, including `pyb`, and a cooperative task scheduler imported as `cotask`.
+
+The motor-task source also imports `ulab`. The tested robot must therefore have a compatible `ulab` installation or firmware build available. The exact firmware build and scheduler version used for the demonstration
+should be recorded before attempting to reproduce the setup on a fresh board.
+
+The `taskline.py` and `mission3.py` source files are compiled to `taskline_compiled.mpy` and `mission3_compiled.mpy`, respectively, for the documented deployment. The `mpy-cross` version must be compatible with the MicroPython firmware running on the Nucleo.
 
 # Software and dependencies 
 The application requires the tested Nucleo MicroPython firmware, board-specific modules such as pyb, the cooperative scheduler cotask, and any additional modules imported by the final source, including ulab where applicable. The host computer uses Python, mpremote, and a compatible mpy-cross compiler.
@@ -549,11 +579,13 @@ The exact scheduler source used on the tested robot remains to be identified. Al
 # Building and starting 
 Use the following commands to update and flash the taskline and mission3 modules. Replace 2103 with the USB port identified on the computer. The commands update the modules, NOT a complete fresh-board installation. The board contains compiled device-task modules, drivers, and calibration files. The first two commands are necessary to bypass the memory allocation error. 
 
+```bash
 mpy-cross -O3 -o mission3_compiled.mpy mission3.py
 mpy-cross -O3 -o taskline_compiled.mpy taskline.py
 
 mpremote connect /dev/cu.usbmodem2103 fs cp mission3_compiled.mpy :mission3_compiled.mpy
 mpremote connect /dev/cu.usbmodem2103 fs cp taskline_compiled.mpy :taskline_compiled.mpy
+```
 
 # Operation 
 Place Romi consistently at CP0, disconnect the USB data cable, and press the blue button. In the supplied user-task implementation, the debounced button press requests command 0, which starts the automatic sequence. Command 1 runs the garage sequence as a standalone test; it does not initiate the complete automatic run.
@@ -565,3 +597,9 @@ A demonstration-day run is listed at 1:30 with the cup inside the dotted circle 
 
 Testing showed that initial placement, battery condition, wheel slip, line reacquisition, and scheduler timing affected repeatability. In particular, CP7 was estimated from encoder travel after CP5 rather than confirmed as an absolute position, so variations in line pickup or wheel motion could shift the estimated turn location.
 
+## Acknowledgments and references
+
+- ME 4305 course materials and lab manuals by Professor Charlie Refvem.
+- [Nucleo-L476RG pinout reference](https://microcontrollerstech.com/nucleo-l476rg-pinout/).
+- [Add the source and attribution for the cooperative scheduler used.]
+- [Add any starter code, libraries, collaborators, and other resources used.]
