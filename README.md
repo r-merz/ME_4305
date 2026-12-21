@@ -42,9 +42,11 @@ This repo includes the full **codebase, circuit diagrams, state machine logic,**
 
 <img width="998" height="1194" alt="image" src="https://github.com/user-attachments/assets/b2315b38-9498-4590-9e16-1c6421a50aaf" /> 
 <img width="944" height="1146" alt="image" src="https://github.com/user-attachments/assets/856d07e2-f434-4f60-b1c8-fb4ad500fe33" />
-**Figure 1** Completed Romi with STM32 Nucleo microcontroller, ShoeOfBrian, motor driver, Arduino UNO HC-SR04 ultrasonic sensor, QTR line sensor, and IMU sensor. 
+
+**Figure 1.** Completed Romi with STM32 Nucleo microcontroller, ShoeOfBrian, motor driver, Arduino UNO HC-SR04 ultrasonic sensor, QTR line sensor, and IMU sensor. 
 
 ## Required Parts and Materials 
+
 | Quantity | Item |
 | --- | --- |
 | 1x | [120pcs 20cm Dupont Ribbon](https://www.amazon.com/dp/B07GCY6CH7) | 
@@ -59,6 +61,7 @@ This repo includes the full **codebase, circuit diagrams, state machine logic,**
 | 1x| USB-C to USB Adapter (optional) | 
 
 ## Miscellaneous Components 
+
 | Quantity | Component| 
 | --- | --- |
 | 4x | M2.5 x 8mm Standoff | 
@@ -77,6 +80,7 @@ This repo includes the full **codebase, circuit diagrams, state machine logic,**
 | 1x | Romi Chassis w/ Motor, Encoders, Wheels and Casters | 
 
 ## Tools Required 
+
 | Quantity | Tool | 
 | --- | --- | 
 | 1x | 2mm Hex Driver (for M2.5 SHCS) | 
@@ -117,7 +121,8 @@ The project also provided an opportunity to investigate a Bluetooth-based contro
 
 ## Course strategy and sequence
 <img width="2728" height="1016" alt="image" src="https://github.com/user-attachments/assets/e996ef9a-e592-4ce6-972c-b8d910c42f0a" />
-**Figure 2** Annotated track map. 
+
+**Figure 2.** Annotated track map. 
 
 Romi was started with the on-board button and ran the sequence automatically. The course was divided into smaller maneuvers so that the robot could use the sensing method best suited to each portion of the track.
 
@@ -145,7 +150,8 @@ Romi is a differential-drive mobile robot with two independently driven wheels. 
 
 ## Wiring Diagram
 <img width="987" height="1307" alt="image" src="https://github.com/user-attachments/assets/99d601a3-246b-427f-82b3-a6d072adc7b5" />
-**Figure 3** Wiring Diagram showing the electrical connections between the STM32 Nucleo, motor drivers, encoders, line sensor, IMU, and ultrasonic sensor. The Nucleo receives sensor data, executes the control program, and commands the motor drivers to move Romi through the course.
+
+**Figure 3.** Wiring Diagram showing the electrical connections between the STM32 Nucleo, motor drivers, encoders, line sensor, IMU, and ultrasonic sensor. The Nucleo receives sensor data, executes the control program, and commands the motor drivers to move Romi through the course.
 
 The two motor drivers each use pulse-width modulation (PWM), a direction signal, and an enable signal to control a wheel motor. The corresponding wheel encoders provide position measurements that are used to estimate wheel speed and distance traveled.
 
@@ -236,7 +242,8 @@ A typical control path is: **sensor readings → maneuver/state decision → lef
 
 ## Task Diagram 
 <img width="2407" height="1560" alt="image" src="https://github.com/user-attachments/assets/96c810f2-d060-4f30-9e96-add6802b5405" />
-**Figure 4** Finalized cooperative task diagram for autonomous Romi robt, showing how the shared data or requests between tasks and list each task's actual period and priority from the final program. Rectangles represent tasks, and arrows carry the names and types of shared data from producer to consumer. The arros show the main automatic-run data flow. The shared values are entries in Python dictionaries. The user and mission tasks initiate and coordinate maneuvers through shared dictionaries. The line task combines sensor and mission information to request wheel speeds, while the motor tasks regulate each wheel and report encoder feedback. Periods are nominal scheduler periods, and actual execution intervals depend on task execution and yielding. Mission priority 4 comes from the runtime profile after fixing scheduling delays, while main has a priority of 1. Mission3_step runs as part of the line task and is not a separately scheduled task. 
+
+**Figure 4.** Finalized cooperative task diagram for autonomous Romi robt, showing how the shared data or requests between tasks and list each task's actual period and priority from the final program. Rectangles represent tasks, and arrows carry the names and types of shared data from producer to consumer. The arros show the main automatic-run data flow. The shared values are entries in Python dictionaries. The user and mission tasks initiate and coordinate maneuvers through shared dictionaries. The line task combines sensor and mission information to request wheel speeds, while the motor tasks regulate each wheel and report encoder feedback. Periods are nominal scheduler periods, and actual execution intervals depend on task execution and yielding. Mission priority 4 comes from the runtime profile after fixing scheduling delays, while main has a priority of 1. Mission3_step runs as part of the line task and is not a separately scheduled task. 
 
 ## Source-File Guide 
 The editable Line and mission sources are taskline.py and mission3.py. The supplied main.py imports taskline_compiled, and the Line task imports mission3_compiled; therefore, those sources must be compiled to the corresponding .mpy module names for the documented deployment. The tested board also contained compiled device-task modules. The older taskmission.py, taskmotor.py, and taskuser.py should not be assumed to be the files used at runtime simply because they are present in the repository.
@@ -273,7 +280,8 @@ Timeouts and line-loss checks provide ways to stop or recover when an expected e
 ## TaskMotor FSM and Wheel-Velocity Controller
 
 <img width="2080" height="1338" alt="image" src="https://github.com/user-attachments/assets/6fe7396e-c0f8-4b68-bca7-9334dc5e0360" />
-**Figure 5** TaskMotor FSM. WAIT waits for a following command or wheel-test request. FOLLOW reads encoder, calculculates wheel velocity, and updates motor effort using line_setpoint_rad_s. TEST runs the requested motor test and records its measurements. Line following condition takes precedence over a test request in WAIT. The arrows into WAIT describe the software's return to its waiting state and does not mean the program restarts after shutdown. 
+
+**Figure 5.** TaskMotor FSM. WAIT waits for a following command or wheel-test request. FOLLOW reads encoder, calculculates wheel velocity, and updates motor effort using line_setpoint_rad_s. TEST runs the requested motor test and records its measurements. Line following condition takes precedence over a test request in WAIT. The arrows into WAIT describe the software's return to its waiting state and does not mean the program restarts after shutdown. 
 
 Each wheel has a TaskMotor instance that manages its operating state, reads its encoder, and commands its motor. During closed-loop operation, TaskMotor calls the `ClosedLoop` controller to calculate the motor effort from the requested and measured wheel velocities.
 
@@ -281,11 +289,13 @@ Each wheel has a TaskMotor instance that manages its operating state, reads its 
 
 ## TaskMission FSM
 <img width="1882" height="1414" alt="image" src="https://github.com/user-attachments/assets/2fc52c89-0428-4831-849a-91183bf63863" />
-**Figure 6** TaskMission FSM with automatic and manual transitons for the automatic run specifically. This task coordinates the overall sequence by sending requests to TaskLine and checking when each maneuver finishes. WAIT_AUTO_PUSH and RUN_AUTO_PUSH is for a separate cup-push path, while WAIT_FOR_ONE is for manual sequencing. 
+
+**Figure 6.** TaskMission FSM with automatic and manual transitons for the automatic run specifically. This task coordinates the overall sequence by sending requests to TaskLine and checking when each maneuver finishes. WAIT_AUTO_PUSH and RUN_AUTO_PUSH is for a separate cup-push path, while WAIT_FOR_ONE is for manual sequencing. 
 
 ## TaskLine / MasterMind FSM 
 <img width="1866" height="1370" alt="image" src="https://github.com/user-attachments/assets/55eb651d-c171-4d2e-84a8-02274d738ea8" />
-**Figure 7** TaskLine FSM. For the initial line and lane change branch, as represented in black, for any active state, stop request or shutdown / stop maneuver and return to WAIT. WAIT waits for a maneuver request. LANE_FOLLOW_START follows the initial line and monitors departure distance. LANE_DEPART steers away from the intial line, estimates lateral movement, and watches for white space. LANE_RETURN steers toward the parallel line and checks for valid line readings. LANE_FOLLOW_TARGET follows the acquired line toward the estimated location of CP2. The full run starts the departure after an estimated 0.25m of travel. The standalone lane-change test instead uses a time delay. 
+
+**Figure 7.** TaskLine FSM. For the initial line and lane change branch, as represented in black, for any active state, stop request or shutdown / stop maneuver and return to WAIT. WAIT waits for a maneuver request. LANE_FOLLOW_START follows the initial line and monitors departure distance. LANE_DEPART steers away from the intial line, estimates lateral movement, and watches for white space. LANE_RETURN steers toward the parallel line and checks for valid line readings. LANE_FOLLOW_TARGET follows the acquired line toward the estimated location of CP2. The full run starts the departure after an estimated 0.25m of travel. The standalone lane-change test instead uses a time delay. 
 
 DISTANCE_TEST follows the line and measures the distance traveled from the CP2 estimate. GARAGE_ADVANCE drives forward while measuring the encoder distance. GARAGE_TURN turns CW while measuring the change in IMU heading. 
 
@@ -302,10 +312,12 @@ MISSION4_EXIT_SEARCH uses IMU heading to align Romi for the loop exit. MISSION4_
 
 ## Ultrasonic Sensor Task FSM 
 <img width="1878" height="1206" alt="image" src="https://github.com/user-attachments/assets/0d5b1afe-078a-4320-a29a-624dd927757d" />
-**Figure 8** Ultrasonic task FSM, which supports garage-wall approach and uses a waiting flag instead of named self.state value, making this a behavioral FSM. READY waits until it is time to send another ultrasonic triger. WAIT_FOR_ECHO waits for the echo interrupt to record the pulse. Note: Interrupt callback - while waiting is true, the echo interrupt records the rising-edge time and then the falling-edge time. The scheduled ultrasonic task copies those timestamps with interrupts briefly disabled and calculates the pulse duration. The ultrasonic task runs at a period of 10ms and a priority of 4. The echo callback is asynchronous and is not a separate scheduled task. The 80ms interval is measured from the previous trigger. 
+
+**Figure 8.** Ultrasonic task FSM, which supports garage-wall approach and uses a waiting flag instead of named self.state value, making this a behavioral FSM. READY waits until it is time to send another ultrasonic triger. WAIT_FOR_ECHO waits for the echo interrupt to record the pulse. Note: Interrupt callback - while waiting is true, the echo interrupt records the rising-edge time and then the falling-edge time. The scheduled ultrasonic task copies those timestamps with interrupts briefly disabled and calculates the pulse duration. The ultrasonic task runs at a period of 10ms and a priority of 4. The echo callback is asynchronous and is not a separate scheduled task. The 80ms interval is measured from the previous trigger. 
 
 <img width="1928" height="1344" alt="image" src="https://github.com/user-attachments/assets/c1ebb981-f07d-4ba5-b709-c2bf85f1665e" />
-**Figure 9** TaskUser FSM. This task reads the blue button and incommind commands, then writes requests for TaskMission and TaskLine. This task does not use self.state, instead using pending and numeric variables for input behavior. WAIT_FOR_COMMAND means no numeric value is pending while ENTER_NUMBER means a setting command was received and its numeric value is collected. The blue button starts the automated game track sequence, which is done by polling and debouncing the button. A stable press requests mission command 0. Button handling occurs in the task looo alongside the input parser and is not a separate state in this diagram. Commands x and e request shutdon, and the task handles logging and Bluetooth heartbeat checks alongside command inut. These two behaviors are not captured by the two parser states. TaskUser runs at a period of 10ms and priority 4. Command 1 runs the garage sequence of the game track, starting from the garage entrance and ending at the garage wall, command 3 runs from the garage wall to the cup sequence, loop, slalom, and ends at CP8. 
+
+**Figure 9.** TaskUser FSM. This task reads the blue button and incommind commands, then writes requests for TaskMission and TaskLine. This task does not use self.state, instead using pending and numeric variables for input behavior. WAIT_FOR_COMMAND means no numeric value is pending while ENTER_NUMBER means a setting command was received and its numeric value is collected. The blue button starts the automated game track sequence, which is done by polling and debouncing the button. A stable press requests mission command 0. Button handling occurs in the task looo alongside the input parser and is not a separate state in this diagram. Commands x and e request shutdon, and the task handles logging and Bluetooth heartbeat checks alongside command inut. These two behaviors are not captured by the two parser states. TaskUser runs at a period of 10ms and priority 4. Command 1 runs the garage sequence of the game track, starting from the garage entrance and ending at the garage wall, command 3 runs from the garage wall to the cup sequence, loop, slalom, and ends at CP8. 
 
 ## Control theory and implementation
 
@@ -352,10 +364,12 @@ $$u_k=K_p e_k+I_k$$
 The output is limited to the allowed range. The controller conditionally updates the integral term to reduce windup when the requested output saturates. This inner loop helps the wheels reach their requested velocities while the higher-level line and heading controllers decide what those requests should be. 
 
 <img width="2985" height="1580" alt="image" src="https://github.com/user-attachments/assets/e6232053-7afb-49e7-89e7-801510a5d6a8" />
-**Figure 10** Line-following and wheel-speed control block diagram showing the line controller, requested wheel speeds, the two wheel controls, motors, encoders, and sensor feedback for left and right wheels. The line sensor estimates the line centroid, and the line controller adjusts the left and right wheel-speed requests around a base speed. Each motor task compares its requested speed with encoder-based velocity feedback and updates motor effort. The line controller converts the signed centroid into a steering correction. The mixer combines correction with the base speed to produce a request for each wheel. Each wheel controller compares its request with encoder-measured speed and commands its motor. The two motors move Romi, changing what the line sensor measures and closing the outer loop. This shows the normal encoder-measured velocity mode. The wheel controllers are P controllers, although PI control is supported. ClosedLoop.py supports PI control, but the available main.py initializes ki_s to 0.00, which makes the wheel controller P-only for that configuration. The ClosedLoop class supports proportional–integral control and output limiting. In the inspected configuration, the integral gain is set to zero, so the wheel-velocity controllers operate as proportional controllers. Verify the final deployed gains before reporting them as demonstration settings.
+
+**Figure 10.** Line-following and wheel-speed control block diagram showing the line controller, requested wheel speeds, the two wheel controls, motors, encoders, and sensor feedback for left and right wheels. The line sensor estimates the line centroid, and the line controller adjusts the left and right wheel-speed requests around a base speed. Each motor task compares its requested speed with encoder-based velocity feedback and updates motor effort. The line controller converts the signed centroid into a steering correction. The mixer combines correction with the base speed to produce a request for each wheel. Each wheel controller compares its request with encoder-measured speed and commands its motor. The two motors move Romi, changing what the line sensor measures and closing the outer loop. This shows the normal encoder-measured velocity mode. The wheel controllers are P controllers, although PI control is supported. ClosedLoop.py supports PI control, but the available main.py initializes ki_s to 0.00, which makes the wheel controller P-only for that configuration. The ClosedLoop class supports proportional–integral control and output limiting. In the inspected configuration, the integral gain is set to zero, so the wheel-velocity controllers operate as proportional controllers. Verify the final deployed gains before reporting them as demonstration settings.
 
 <img width="3140" height="1580" alt="image" src="https://github.com/user-attachments/assets/a542ea4b-47f8-4e21-86c6-c6d8304de570" />
-**Figure 11** IMU heading-hold controller block diagram with both wheel controllers and encoder-feedback loops, used during straight driving and turns. Romi maintains a selected heading during straight segments, including the garage approach and cup reversal. Romi's IMU-controlled turns use separate state logic that compares a heading change with a turn target and commands a turn until a target is reached. Heading hold helps Romi maintain the heading it was given. It does not by itself correct a sideways offset from a line or guarantee that the initial heading was aligned with the track. Romi compares a stored target heading with the current BNO055 heading and adjusts the two wheel-speed requests. A bounded correction adjusts the left and right wheel-speed requests, while the inner, independent encoder-feedback controllers regulate both wheel individual speeds as Romi maintains the selected heading. 
+
+**Figure 11.** IMU heading-hold controller block diagram with both wheel controllers and encoder-feedback loops, used during straight driving and turns. Romi maintains a selected heading during straight segments, including the garage approach and cup reversal. Romi's IMU-controlled turns use separate state logic that compares a heading change with a turn target and commands a turn until a target is reached. Heading hold helps Romi maintain the heading it was given. It does not by itself correct a sideways offset from a line or guarantee that the initial heading was aligned with the track. Romi compares a stored target heading with the current BNO055 heading and adjusts the two wheel-speed requests. A bounded correction adjusts the left and right wheel-speed requests, while the inner, independent encoder-feedback controllers regulate both wheel individual speeds as Romi maintains the selected heading. 
 
 ## IR Centroid and Feedback Control
 In the inspected code, line following is proportional, and the wheel-controller class supports PI.
@@ -367,9 +381,9 @@ For sensor channel $$(i\)$$, the inspected driver calculates a normalized black-
 
 $$
 w_i =
-operatorname{clip}
-left(
-frac{r_i-r_{i,\mathrm{white}}}
+\operatorname{clip}
+\left(
+\frac{r_i-r_{i,\mathrm{white}}}
 {r_{i,\mathrm{black}}-r_{i,\mathrm{white}}},
 0,1
 \right)
