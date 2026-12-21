@@ -107,13 +107,13 @@ A major challenge was maintaining accuracy when the line sensor was over white s
 My design combined several feedback methods within a single autonomous mission rather than relying on line following for the entire course. The robot selected its behavior based on its current maneuver and the available sensor information.
 
 The main features of the implementation were:
-1. Different navigation methods for different parts of the track. Romi used line following on marked sections, encoder-based travel for selected distances, IMU heading measurements for turns and straight segments, and ultrasonic sensing during the garage approach.
-2. A state-based mission sequence. The course was divided into smaller maneuvers. Each state commanded a specific action and monitored a condition—such as distance traveled, heading change, line detection, or a sensor reading—before transitioning to the next state.
+1. Different navigation methods for different parts of the track. Romi used line following on marked sections, encoder-based travel for selected distances, IMU heading measurements for turns and straight segments, and ultrasonic sensing during the garage approach. The track was divided into 4 segments, with each segment having its own command button to help with debugging. Command 0 originally ran up to the garage entrance, command 1 the entire garage sequence, command 3 initiated the cup sequence, and command 4 for anything from the cup sequence up to the end of the track. After all commands have been validated, the code for each command was combined into one command, command 0 or a blue button press. 
+2. A state-based mission sequence. The course was divided into smaller maneuvers. Each state commanded a specific action and monitored a condition—such as distance traveled, heading change, line detection, or a sensor reading—before transitioning to the next state. For the cup sequence especially, Romi reverses into the cup to allocate it to its designated spot instead of pushing it forward with its nose. 
 3. Independent wheel control. Each wheel had its own motor task and encoder feedback. This allowed the navigation logic to request separate left and right wheel speeds while the wheel controllers regulated the motors.
 4. Line-loss recovery. The mission logic included search and recovery behavior for situations where Romi expected to find a line but detected white space.
 5. Untethered operation. After the program and calibration data were loaded onto the robot, the mission could be started onboard and run without a continuous USB connection.
 6. Memory-conscious MicroPython implementation. Large mission modules were compiled into .mpy files for deployment after memory-allocation issues were encountered during development.
-The project also provided an opportunity to investigate a Bluetooth-based controller. Further development of wireless control is a potential next step; it was not required for the autonomous run described here.
+The project also provided an opportunity to investigate a Bluetooth-based controller. Further development of wireless control is a potential next step, although it was not required for the autonomous run described here.
 
 ## Course strategy and sequence
 <img width="2728" height="1016" alt="image" src="https://github.com/user-attachments/assets/e996ef9a-e592-4ce6-972c-b8d910c42f0a" />
@@ -314,9 +314,9 @@ MISSION4_EXIT_SEARCH uses IMU heading to align Romi for the loop exit. MISSION4_
 
 The line array measures reflected light at several locations across the front of the robot. After calibration, the sensor readings are used to calculate a weighted line centroid. In general form,
 
-$$
- x_{line}=\frac{\sum_i w_i x_i}{\sum_i w_i}
-$$
+
+$$x_{line}=\frac{\sum_i w_i x_i}{\sum_i w_i}$$
+
 
 
 where $$(x_i\)$$ is the position of sensor element $$(i\)$$ and $$(w_i\)$$ is its line-detection weight. A centroid away from the desired sensor center indicates a lateral line-following error. If the sensor array does not detect enough line signal, the navigation logic treats the line as lost rather than relying on an invalid centroid.
@@ -337,9 +337,8 @@ The IMU is used to measure a change in heading relative to a recorded starting h
 
 Wheel encoders provide a travel estimate. For left and right wheel angular displacements $$(\Delta\theta_L\)$$ and $$(\Delta\theta_R\)$$, with effective wheel radius $$(r\)$$, the estimated distance along the robot's path is
 
-$$
- d \approx \frac{r}{2}(\Delta\theta_L+\Delta\theta_R).
-$$
+
+$$d \approx \frac{r}{2}(\Delta\theta_L+\Delta\theta_R)$$
 
 This estimate is useful for the garage, cup, gap, and checkpoint maneuvers, but it measures wheel rotation rather than the robot's exact position on the floor. Wheel slip, uneven contact, and uncertainty in wheel radius can therefore cause the estimated and actual positions to differ.
 
@@ -347,10 +346,9 @@ This estimate is useful for the garage, cup, gap, and checkpoint maneuvers, but 
 
 Each motor task uses encoder-based wheel-speed measurements and a closed-loop velocity controller. The supplied `ClosedLoop.py` implements a proportional–integral (PI) form:
 
-$$
- e_k=\omega_{request,k}-\omega_{measured,k},\qquad
- u_k=K_p e_k+I_k.
-$$
+
+$$e_k=\omega_{request,k}-\omega_{measured,k},\qquad$$
+$$u_k=K_p e_k+I_k$$
 
 The output is limited to the allowed range. The controller conditionally updates the integral term to reduce windup when the requested output saturates. This inner loop helps the wheels reach their requested velocities while the higher-level line and heading controllers decide what those requests should be. Confirm the deployed gains and whether the integral gain was enabled in the final run before reporting their numerical values.
 
@@ -367,15 +365,14 @@ In the inspected code, line following is proportional, and the wheel-controller 
 The QTR-HD-13A sensor array uses 13 infrared reflectance sensors to measure the surface beneath Romi. Each channel produces a reading that is compared with previously recorded black and white calibration values.
 
 For sensor channel $$(i\)$$, the inspected driver calculates a normalized black-line weight using:
-$$
-w_i =
+
+$$w_i =
 \operatorname{clip}
 \left(
 \frac{r_i-r_{i,\mathrm{white}}}
 {r_{i,\mathrm{black}}-r_{i,\mathrm{white}}},
 0,1
-\right)
-$$
+\right)$$
 
 where:
 
@@ -387,9 +384,9 @@ where:
 A larger weight indicates that the sensor is detecting a surface closer to its calibrated black reading. Because each channel is calibrated individually, the calculation helps account for differences between sensors.
 
 The line position, or centroid, is calculated as a weighted average of the sensor positions:
-$$
-x_c = \frac{\sum_{i=1}^{13} x_i w_i}{\sum_{i=1}^{13} w_i}
-$$
+
+$$x_c = \frac{\sum_{i=1}^{13} x_i w_i}{\sum_{i=1}^{13} w_i}$$
+
 Here, $$(x_i\)$$ is the lateral position of sensor $$(i\)$$, and $$(x_c\)$$ is the estimated line position relative to the center of the array. In the inspected driver, the sensor positions range from $$(-24\)$$ mm to $$(+24\)$$ mm in 4 mm increments.
 
 If the total weight is zero, the centroid is undefined. The program can then treat the line as undetected and use the appropriate search or recovery behavior.
@@ -402,29 +399,27 @@ $$(-4\) mm	0.2$$
 $$(0\) mm	0.8$$
 $$(+4\) mm	0.4$$
 The estimated centroid is:
-$$
-x_c =
+
+$4x_c =
 \frac{(-4)(0.2)+(0)(0.8)+(4)(0.4)}
 {0.2+0.8+0.4}
-\approx 0.57\text{ mm}
-$$
+\approx 0.57\text{ mm}$$
+
 This example places the estimated line slightly on the positive side of the sensor center. The direction Romi turns for a positive centroid depends on the sensor orientation, motor wiring, and sign convention used in the program.
 
 ### Line-following control
 The inspected taskline.py uses proportional control to adjust the wheel-speed requests based on the centroid:
-$$
-u_{\mathrm{line}} = K_{\mathrm{line}}x_c
-$$
 
-$$
-\omega_{L,\mathrm{ref}} =
-\omega_{\mathrm{base}} + u_{\mathrm{line}}
-$$
+$$u_{\mathrm{line}} = K_{\mathrm{line}}x_c$$
 
-$$
-\omega_{R,\mathrm{ref}} =
-\omega_{\mathrm{base}} - u_{\mathrm{line}}
-$$
+
+$$omega_{L,\mathrm{ref}} =
+\omega_{\mathrm{base}} + u_{\mathrm{line}}$$
+
+
+$$omega_{R,\mathrm{ref}} =
+\omega_{\mathrm{base}} - u_{\mathrm{line}}$$
+
 where:
 - $$(K_{\mathrm{line}}\)$$ is the proportional line-following gain.
 - $$(\omega_{\mathrm{base}}\)$$ is the requested base wheel speed.
@@ -436,31 +431,29 @@ A larger gain produces a stronger correction for the same centroid error, but to
 
 ### Wheel-velocity PI control
 The line controller produces wheel-speed requests; separate wheel controllers then regulate the actual motor speeds. For each wheel, the velocity error is:
-$$
-e_{\omega}[k] =
+
+$$e_{\omega}[k] =
 \omega_{\mathrm{ref}}[k] -
-\omega_{\mathrm{measured}}[k]
-$$
+\omega_{\mathrm{measured}}[k]$$
 
 The inspected ClosedLoop.py calculates an unsaturated control effort using proportional and integral terms:
-$$
-V_{\mathrm{raw}}[k] =
-K_p e_{\omega}[k] + I[k]
-$$
+
+$$V_{\mathrm{raw}}[k] =
+K_p e_{\omega}[k] + I[k]$$
 
 When integration is allowed, the integral state is updated as:
-$$
-I[k+1] = I[k] + K_{i,s}e_{\omega}[k]
-$$
+
+$$I[k+1] = I[k] + K_{i,s}e_{\omega}[k]$$
+
 The requested effort is limited to the configured output range. Conditional integration reduces integral windup when the requested output is saturated.
 
 The proportional term responds to the current velocity error, while the integral term accumulates error over time to help reduce persistent differences between the requested and measured wheel speeds. This is a PI controller: the inspected implementation does not include a derivative term.
 
 ### IMU Heading Correction 
 For maneuvers that require Romi to hold a heading, the controller compares the desired heading with the IMU measurement. Because headings wrap around, the difference should be interpreted as a wrapped angular error:
-$$
-e_{\psi} = \operatorname{wrap}(\psi_{\mathrm{target}}-\psi)
-$$
+
+$$e_{\psi} = \operatorname{wrap}(\psi_{\mathrm{target}}-\psi)$$
+
 A heading correction can then change the left and right wheel-speed requests in opposite directions. This helps Romi maintain the selected orientation while traveling through sections such as the garage.
 
 The exact heading-control gain, correction limits, and sign convention should be taken from the final taskline.py or mission3.py before adding numerical values.
@@ -475,33 +468,34 @@ Let:
 - $$(\omega_L\)$$, $$(\omega_R\)$$ = left and right wheel angular velocities.
 - $$(v\)$$ = forward velocity of the robot’s center.
 - $$(\dot{\psi}\)$$ = robot yaw rate.
+
 The forward velocity is:
-$$
-v = \frac{r}{2}\left(\omega_R+\omega_L\right)
-$$
+
+$$v = \frac{r}{2}\left(\omega_R+\omega_L\right)$$
+
 Using the convention that positive yaw is counterclockwise, the angular velocity is:
-$$
-\dot{\psi} = \frac{r}{b}\left(\omega_R-\omega_L\right)
-$$
+
+$$dot{\psi} = \frac{r}{b}\left(\omega_R-\omega_L\right)$$
+
 These equations describe the connection between individual wheel speeds and robot motion. The actual signs used in software depend on how the encoders, motors, and heading measurements are configured.
 
 ### Estimating distance from encoder motion
 If the wheel angular displacements over a maneuver are $$(\Delta\theta_L\)$$ and $$(\Delta\theta_R\)$$, an estimate of the robot’s forward displacement is:
-$$
-\Delta s \approx
+
+$$Delta s \approx
 \frac{r}{2}
 \left(
 \Delta\theta_L+\Delta\theta_R
-\right)
-$$
+\right)$$
+
 This estimate is useful for fixed-distance portions of the mission, including segments where the line sensor cannot detect a line. Its accuracy depends on the wheel-radius estimate and assumes the wheels roll without significant slip.
 
 For example, if both wheels rotate by $$(5\)$$ radians and the wheel radius is $$(0.035\)$$ m, the estimated travel is:
-$$
-\Delta s =
+
+$$Delta s =
 \frac{0.035}{2}(5+5)
-= 0.175\text{ m}
-$$
+= 0.175\text{ m}$$
+
 This numerical example illustrates the calculation; the wheel radius used for the final robot should be taken from the final program or a measurement.
 
 ### Turning and heading feedback
@@ -520,7 +514,7 @@ Another challenge was **latency between mission stages**. Diagnostic messages sh
 The project also encountered **MicroPython memory limits** during initialization. Compiled modules were used as part of the deployed software arrangement. The final repository should identify which source files are compiled, how to rebuild them, and the MicroPython/`mpy-cross` versions used so that the deployed configuration can be reproduced.
 
 <img width="1064" height="304" alt="image" src="https://github.com/user-attachments/assets/c5acec20-3aa3-4a88-8eee-9fa892894aa6" />
-**Figure 12**Final scheduler profiling snapshot with reported periods, priorities, and largest observed update gaps. Add a plot or other measured evidence if available. Add a profiler snapshot from a representative run and explain the task periods, priorities, and observed motor-update gaps.
+**Figure 12** Final scheduler profiling snapshot with reported periods, priorities, and largest observed update gaps. Add a plot or other measured evidence if available. Add a profiler snapshot from a representative run and explain the task periods, priorities, and observed motor-update gaps.
 
 ## Results and demonstration
 
@@ -536,11 +530,6 @@ The project also encountered **MicroPython memory limits** during initialization
 | Additional trial 5 | 12/17 / [Trial 5 Video](https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FTrial8.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQpuJdG8Ye5hR5cDmOMV00VkEgUDWdUP--Ak5VSLv5jJDNKVnA) | Completes entire track | 1:45 | Cup center at dotted circle |
 | Additional trial 6 | 12/17 / [Trial 6 Video](https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FTrial11.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQoRzlUXc8I5SpmiMVsV66MuEgUDQ1VBt3XFhNlWLDVDZO3_Yw) | Completes entire track | 1:47 | No penalties, cup center inside dotted circle|
 | Additional trial 7 | 12/17 / [Trial 7 Video](https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FTrial12.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQr1ljX9fsb3S6FzBZMwml8iEgUDjHomNnughZURZYcjLnDqRw)| Completes entire track | 1:47| No penalties, cup center inside dotted circle |
-
-
-The additional trials document repeatability and show how the robot behaved under more than one run. For each video, identify whether Romi completed the track, where it stopped or deviated if applicable, and any differences in setup or battery condition that were recorded. Separate practice results from the official demonstration.
-
-For each video, add a short “what to watch” note—for example, garage approach and wall stop, loop exit and line reacquisition, or final CP7 turn and reverse. The assignment asks the videos to communicate what was completed and the remaining limitations.
 
 ## Limitations and future improvements
 
@@ -558,13 +547,13 @@ Notes:
 3) All files and commands are for MacOS. The source files are located within the src folder. 
 
 # Hardware Setup 
-The tested platform consists of a differential-drive Romi chassis with wheel encoders and motor drivers, a Nucleo-L476RG running MicroPython, a line-sensor array, a BNO055 IMU, and an ultrasonic sensor. The blue Nucleo button initiates the automatic run. A USB data connection is used to upload files and inspect serial output; the course run is performed untethered.
+The tested platform consists of a differential-drive Romi chassis with wheel encoders and motor drivers, a Nucleo-L476RG running MicroPython, a line-sensor array, a BNO055 IMU, and an ultrasonic sensor. The blue Nucleo button initiates the automatic run. A USB data connection is used to upload files and inspect serial output. The course run is performed untethered.
 
 The wiring diagram and pin table document the connections used for this robot. Before running another robot, verify motor polarity, encoder channels and signs, line-sensor channel order, IMU mounting and I²C wiring, ultrasonic wiring, power, and common ground.
 
 ### Firmware and runtime dependencies
 
-Romi runs MicroPython on an STM32 Nucleo-L476RG. The application uses board-specific MicroPython modules, including `pyb`, and a cooperative task scheduler imported as `cotask`.
+Romi runs MicroPython on an STM32 Nucleo-L476RG. The application uses board-specific MicroPython modules, including `pyb`, and a cooperative task scheduler imported as `cotask`, as welll as the firmware.bin file. 
 
 The motor-task source also imports `ulab`. The tested robot must therefore have a compatible `ulab` installation or firmware build available. The exact firmware build and scheduler version used for the demonstration
 should be recorded before attempting to reproduce the setup on a fresh board.
@@ -588,12 +577,12 @@ mpremote connect /dev/cu.usbmodem2103 fs cp taskline_compiled.mpy :taskline_comp
 ```
 
 # Operation 
-Place Romi consistently at CP0, disconnect the USB data cable, and press the blue button. In the supplied user-task implementation, the debounced button press requests command 0, which starts the automatic sequence. Command 1 runs the garage sequence as a standalone test; it does not initiate the complete automatic run.
+Place Romi consistently at CP0, disconnect the USB data cable, and press the blue button. In the supplied user-task implementation, the debounced button press requests command 0, which starts the automatic sequence. Command 1 runs the garage sequence as a standalone test. It does not initiate the complete automatic run.
 
 # Conclusion and Results
 The final system combined reflectance-based line following, encoder-based wheel control and distance estimation, BNO055 heading feedback, ultrasonic wall detection, and cooperative mission sequencing. The published practice table records seven full-course runs with times ranging from 1:34 to 1:47, demonstrating that the integrated system could complete the course repeatedly under the recorded conditions.
 
-A demonstration-day run is listed at 1:30 with the cup inside the dotted circle and no penalties. The table notes that this was a second attempt following a battery-related failure; the official scoring designation should match the instructor’s record and shared timing spreadsheet.
+A demonstration-day run is listed at 1:30 with the cup inside the dotted circle and no penalties. The table notes that this was a second attempt following a battery-related failure during the first run. 
 
 Testing showed that initial placement, battery condition, wheel slip, line reacquisition, and scheduler timing affected repeatability. In particular, CP7 was estimated from encoder travel after CP5 rather than confirmed as an absolute position, so variations in line pickup or wheel motion could shift the estimated turn location.
 
