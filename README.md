@@ -6,7 +6,7 @@
 
 ## Project overview
 
-Welcome to the ME 4305 Final Term Project repo! My name is Mercy Rangel-Lopez, a 4th-year mechanical engineering student with a concentration in mechatronics, and this project documents my journey in designing, building, and programming an autonomous Polulu Romi robot for a time-tiral challenge. For the ME 4305 term project, I programmed a Romi mobile robot to complete an autonomous course involving line following, a garage maneuver, cup placement, a circular loop, and a final reverse maneuver. Romi used feedback from a line-sensor array, wheel encoders, an inertial measurement unit (IMU), and an ultrasonic sensor to navigate the course. The robot ran MicroPython on a Nucleo microcontroller and used a cooperative task scheduler to coordinate sensing, decision-making, and motor control.
+Welcome to the ME 4305 Final Term Project repo! My name is Mercy Rangel-Lopez, a 4th-year mechanical engineering student with a concentration in mechatronics, and this project documents my journey in designing, building, and programming an autonomous Pololu Romi robot for a time-trial challenge. For the ME 4305 term project, I programmed a Romi mobile robot to complete an autonomous course involving line following, a garage maneuver, cup placement, a circular loop, and a final reverse maneuver. Romi used feedback from a line-sensor array, wheel encoders, an inertial measurement unit (IMU), and an ultrasonic sensor to navigate the course. The robot ran MicroPython on a Nucleo microcontroller and used a cooperative task scheduler to coordinate sensing, decision-making, and motor control.
 
 The objective was to complete the course reliably and accurately while reducing the total run time. The course required Romi to respond to both continuous sensor information and discrete events, including detecting a line, reaching a travel distance, completing a turn, and identifying when to transition to the next maneuver. Romi integrates multiple subsystems, including: 
 
@@ -306,7 +306,6 @@ MISSION4_EXIT_SEARCH uses IMU heading to align Romi for the loop exit. MISSION4_
 
 <img width="1928" height="1344" alt="image" src="https://github.com/user-attachments/assets/c1ebb981-f07d-4ba5-b709-c2bf85f1665e" />
 **Figure 9** TaskUser FSM. This task reads the blue button and incommind commands, then writes requests for TaskMission and TaskLine. This task does not use self.state, instead using pending and numeric variables for input behavior. WAIT_FOR_COMMAND means no numeric value is pending while ENTER_NUMBER means a setting command was received and its numeric value is collected. The blue button starts the automated game track sequence, which is done by polling and debouncing the button. A stable press requests mission command 0. Button handling occurs in the task looo alongside the input parser and is not a separate state in this diagram. Commands x and e request shutdon, and the task handles logging and Bluetooth heartbeat checks alongside command inut. These two behaviors are not captured by the two parser states. TaskUser runs at a period of 10ms and priority 4. Command 1 runs the garage sequence of the game track, starting from the garage entrance and ending at the garage wall, command 3 runs from the garage wall to the cup sequence, loop, slalom, and ends at CP8. 
-[Insert updated state-transition diagrams for the garage sequence and the later mission. Label each transition with its measured event or condition and its resulting action.]
 
 ## Control theory and implementation
 
@@ -350,7 +349,7 @@ Each motor task uses encoder-based wheel-speed measurements and a closed-loop ve
 $$e_k=\omega_{request,k}-\omega_{measured,k},\qquad$$
 $$u_k=K_p e_k+I_k$$
 
-The output is limited to the allowed range. The controller conditionally updates the integral term to reduce windup when the requested output saturates. This inner loop helps the wheels reach their requested velocities while the higher-level line and heading controllers decide what those requests should be. Confirm the deployed gains and whether the integral gain was enabled in the final run before reporting their numerical values.
+The output is limited to the allowed range. The controller conditionally updates the integral term to reduce windup when the requested output saturates. This inner loop helps the wheels reach their requested velocities while the higher-level line and heading controllers decide what those requests should be. 
 
 <img width="2985" height="1580" alt="image" src="https://github.com/user-attachments/assets/e6232053-7afb-49e7-89e7-801510a5d6a8" />
 **Figure 10** Line-following and wheel-speed control block diagram showing the line controller, requested wheel speeds, the two wheel controls, motors, encoders, and sensor feedback for left and right wheels. The line sensor estimates the line centroid, and the line controller adjusts the left and right wheel-speed requests around a base speed. Each motor task compares its requested speed with encoder-based velocity feedback and updates motor effort. The line controller converts the signed centroid into a steering correction. The mixer combines correction with the base speed to produce a request for each wheel. Each wheel controller compares its request with encoder-measured speed and commands its motor. The two motors move Romi, changing what the line sensor measures and closing the outer loop. This shows the normal encoder-measured velocity mode. The wheel controllers are P controllers, although PI control is supported. ClosedLoop.py supports PI control, but the available main.py initializes ki_s to 0.00, which makes the wheel controller P-only for that configuration. The ClosedLoop class supports proportional–integral control and output limiting. In the inspected configuration, the integral gain is set to zero, so the wheel-velocity controllers operate as proportional controllers. Verify the final deployed gains before reporting them as demonstration settings.
@@ -366,13 +365,15 @@ The QTR-HD-13A sensor array uses 13 infrared reflectance sensors to measure the 
 
 For sensor channel $$(i\)$$, the inspected driver calculates a normalized black-line weight using:
 
-$$w_i =
+$$
+w_i =
 operatorname{clip}
 left(
 frac{r_i-r_{i,\mathrm{white}}}
 {r_{i,\mathrm{black}}-r_{i,\mathrm{white}}},
 0,1
-\right)$$
+\right)
+$$
 
 where:
 
@@ -457,7 +458,9 @@ The proportional term responds to the current velocity error, while the integral
 ### IMU Heading Correction 
 For maneuvers that require Romi to hold a heading, the controller compares the desired heading with the IMU measurement. Because headings wrap around, the difference should be interpreted as a wrapped angular error:
 
-$$e_{\psi} = \operatorname{wrap}(\psi_{\mathrm{target}}-\psi)$$
+$$
+e_{\psi} = \operatorname{wrap}(\psi_{\mathrm{target}}-\psi)
+$$
 
 A heading correction can then change the left and right wheel-speed requests in opposite directions. This helps Romi maintain the selected orientation while traveling through sections such as the garage.
 
@@ -526,6 +529,7 @@ The project also encountered **MicroPython memory limits** during initialization
 **Figure 12** Final scheduler profiling snapshot with reported periods, priorities, and largest observed update gaps. Add a plot or other measured evidence if available. Add a profiler snapshot from a representative run and explain the task periods, priorities, and observed motor-update gaps.
 
 ## Results and demonstration
+For the official demo, watch for: garage maneuver, cup placement, loop exit, and final reverse. Times and official result may not match instructor’s record since the first run on demo day had faulty batteries. The second run on the same day had better results with batteries replaced. 
 
 ### Table 7. Trial Results 
 
