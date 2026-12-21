@@ -2,7 +2,7 @@
 
 **Mercy Rangel-Lopez** | ME 4305 | Fall 2026
 
-[ME 4305 Project Portfolio](https://r-merz.github.io/ME_4305/) | [Project Repo](https://github.com/r-merz/ME_4305) | [Official demo video](https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FME4305_Romi_DemoDay.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQo7UsT7M3S9Sb1YhwPnluWBEgUDhmKtXALd7XHDPielh3mDvQ) |
+[ME 4305 Project Portfolio](https://r-merz.github.io/ME_4305/) | [Project Repo](https://github.com/r-merz/ME_4305) | [Official demo video](https://youtube.com/shorts/UUqvkD3PhsI) |
 
 ## Project overview
 
@@ -139,7 +139,7 @@ The 13-channel Polulu QTR-HD-13A line sensor uses the following mapping:
 | SCL | **PB13** |
 | SDA | **PB14** |
 | GND | GND |
-| VIN | 3v3 | 
+| VIN | 3V3 | 
 | RST | Left unconnected | 
 
 # Table 4. Ultrasonic sensor 
@@ -167,6 +167,28 @@ A typical control path is: **sensor readings → maneuver/state decision → lef
 
 <img width="2407" height="1560" alt="image" src="https://github.com/user-attachments/assets/96c810f2-d060-4f30-9e96-add6802b5405" />
 **Figure 4.** Finalized cooperative task diagram for autonomous Romi robt, showing how the shared data or requests between tasks and list each task's actual period and priority from the final program. Rectangles represent tasks, and arrows carry the names and types of shared data from producer to consumer. The arros show the main automatic-run data flow. The shared values are entries in Python dictionaries. The user and mission tasks initiate and coordinate maneuvers through shared dictionaries. The line task combines sensor and mission information to request wheel speeds, while the motor tasks regulate each wheel and report encoder feedback. Periods are nominal scheduler periods, and actual execution intervals depend on task execution and yielding. Mission priority 4 comes from the runtime profile after fixing scheduling delays, while main has a priority of 1. Mission3_step runs as part of the line task and is not a separately scheduled task. 
+
+## Source-File Guide 
+The editable Line and mission sources are taskline.py and mission3.py. The supplied main.py imports taskline_compiled, and the Line task imports mission3_compiled; therefore, those sources must be compiled to the corresponding .mpy module names for the documented deployment. The tested board also contained compiled device-task modules. The older taskmission.py, taskmotor.py, and taskuser.py should not be assumed to be the files used at runtime simply because they are present in the repository.
+# Table 6. File Guide 
+| File | Purpose |
+|---|---|
+| `main.py` | Entry point; creates the hardware interfaces, shared data, and scheduled tasks, then runs the scheduler. |
+| `taskuser_device.py` | Handles the blue button, user commands, requests, and output. |
+| `taskmission_device.py` | Coordinates the high-level mission sequence and monitors maneuver completion. |
+| `taskline.py` | Implements line following, lane-change and garage behavior, and calls the later mission logic. |
+| `mission3.py` | Implements the cross, cup, CP3, loop, exit, recovery, CP7, and final reverse states. |
+| `taskmotor_device.py` | Runs the wheel motor task: encoder updates, velocity feedback, and motor-effort commands. |
+| `taskultrasonic.py` | Measures ultrasonic echo timing and supplies distance-related information for the garage maneuver. |
+| `motor.py` | Interfaces with a motor driver using PWM, direction, and enable signals. |
+| `encoder.py` | Interfaces with a wheel encoder and supplies position and velocity information. |
+| `ClosedLoop.py` | Implements the wheel velocity controller. |
+| `linesensor.py` | Reads and processes the line-sensor array and calculates the line centroid. |
+| `line_calibration.py` / `line_calibration.json` | Support and store the robot’s line-sensor calibration. |
+| `imu.py` | Interfaces with the BNO055 for heading and related IMU readings. |
+| `imu_calibration.py` / `imu_calibration.json` | Support and store the robot’s IMU calibration profile. |
+| `cotask` | Provides cooperative task scheduling; the exact version used on the robot still needs to be identified. |
+| `PC_auto_plotter.py` | Computer-side serial interaction and plotting utility; describe only the functions you actually used. |
 
 ### State-based control
 
@@ -265,7 +287,7 @@ Another challenge was **latency between mission stages**. Diagnostic messages sh
 The project also encountered **MicroPython memory limits** during initialization. Compiled modules were used as part of the deployed software arrangement. The final repository should identify which source files are compiled, how to rebuild them, and the MicroPython/`mpy-cross` versions used so that the deployed configuration can be reproduced.
 
 <img width="1064" height="304" alt="image" src="https://github.com/user-attachments/assets/c5acec20-3aa3-4a88-8eee-9fa892894aa6" />
-**Fig #.**Final scheduler profiling snapshot with reported periods, priorities, and largest observed update gaps. Add a plot or other measured evidence if available. Add a profiler snapshot from a representative run and explain the task periods, priorities, and observed motor-update gaps.
+**Figure 12**Final scheduler profiling snapshot with reported periods, priorities, and largest observed update gaps. Add a plot or other measured evidence if available. Add a profiler snapshot from a representative run and explain the task periods, priorities, and observed motor-update gaps.
 
 ## Results and demonstration
 
@@ -274,7 +296,7 @@ The project also encountered **MicroPython memory limits** during initialization
 **Table 6.** Trial Results 
 | Run | Date / video | Outcome | Recorded time | Observations and penalties |
 | --- | --- | --- | --- | --- |
-| Official demonstration | 12/18 / [Official Demo Video] (https://youtube.com/shorts/UUqvkD3PhsI) | Completed entire track | 1:30| No penalties, cup inside dotted circle. First trial during demo day failed due to batteries. This is the second attempt on demo day. |
+| Official demonstration | 12/18 / [Official Demo Video](https://youtube.com/shorts/UUqvkD3PhsI) | Completed entire track | 1:30| No penalties, cup inside dotted circle. First trial during demo day failed due to batteries. This is the second attempt on demo day. |
 | Additional trial 1 | 12/16 / [Trial 1 Video](https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FTrial2.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQoZN9NS46uWTLVYHIddB__EEgUDJ--mdYYOGSHiRpivFmFd6w)| Best run, Completed entire track | 1:47 | No penalties, cup inside dotted circle
 | Additional trial 2 | 12/16 / [Trial 2 Video](https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FTrial3.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQrLVTArrNPCTKFAaXpc7eDdEgUDEH6Myad15Rqxh0Bc__C2PQ) | Best run and second best time, completed entire track | 1:43 | No penalties, cup inside dotted circle|
 | Additional trial 3 | 12/16 / [Trial 3 Video](https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FTrial4.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQrsViM0I9QlTpwYXhdbkakJEgUDHgbAKloITB8SrjGKTul8Dw) | Best run and best time, completed entire track | 1:34 | No penalties, cup inside dotted circle |
@@ -286,26 +308,55 @@ The project also encountered **MicroPython memory limits** during initialization
 
 The additional trials document repeatability and show how the robot behaved under more than one run. For each video, identify whether Romi completed the track, where it stopped or deviated if applicable, and any differences in setup or battery condition that were recorded. Separate practice results from the official demonstration.
 
+For each video, add a short “what to watch” note—for example, garage approach and wall stop, loop exit and line reacquisition, or final CP7 turn and reverse. The assignment asks the videos to communicate what was completed and the remaining limitations.
+
 ## Limitations and future improvements
 
 The navigation system combines line sensing with estimated distance and heading. As a result, its accuracy depends on consistent starting alignment, sensor calibration, wheel contact, and reliable acquisition of each line segment. In particular, encoder distance does not establish an absolute checkpoint location, and the supplied implementation's CP7 distance threshold is an estimate from CP5 rather than proof that a physical checkpoint marker was detected.
 
 Future improvements could include more robust detection of the loop exit and checkpoints, additional testing across battery conditions, and better logging of sensor and timing data during untethered runs. Performance could also be improved by measuring run-to-run variation and tuning the wheel and line-following speeds only after the course remains reliable at each new setting. Another potential future improvement is further exploring a Bluetooth implementation using an ESP32 microcontroller to debug and command the Romi robot without the need of constantly having to connect the USB cable to flash the code. 
 
+Future work includes improving loop-exit and checkpoint recognition, testing battery and starting-position sensitivity, and profiling the cooperative scheduler before further speed increases. Another direction is to further develop the Bluetooth controller for untethered commands and diagnostic telemetry. This could allow mission state, line position, IMU heading, and fault messages to be monitored during a run without a USB cable. The interface should be tested for connection reliability, loss-of-connection behavior, and stop-command response. USB-based firmware upload remained part of the documented workflow; wireless firmware flashing is a separate future capability.
+
 ## Repository and acknowledgments
 
-The project source and supporting files are available in [my ME 4305 repository](https://github.com/r-merz/ME_4305). [Add a direct link to the final project directory when its location is confirmed.]
+The project source and supporting files are available in [my ME 4305 repository](https://github.com/r-merz/ME_4305). 
 
 [Credit course materials, starter code or libraries, collaborators, and any external resources actually used. Identify your individual contributions accurately.]
 
 ---
-
-### Before publishing
-
-- Replace the bracketed placeholders with the official run link and result, additional trial links and outcomes, and verified project details.
-- Add labeled robot and course images, a task diagram, state diagrams, a control block diagram, and actual profiling or test evidence.
-- Reconcile the descriptions, code excerpt, task priorities, CP7 behavior, and deployment instructions with the final files on Romi.
-
-## Debugging 
+## Using the Code 
+Notes: 
 1) Due to connectivity issues with the ShoeOfBrian board, all tests were run by directly connecting to the USB port on the STM32 Nucleo board and using the mpremote connect command in the terminal on MacOS to upload all files (e.g. mpremote connect /dev/cu.usbmodem1103 fs cp main.py :main.py where usbmodem1103 is the communication port that the Nucleo is connected to, cp for copy, main.py is the name of the actual file, and :main.py is the name of the file you would like to have it saved as or registered to in the Nucleo board). The jumper was kept in the U5V position for both upload and tethered testing. Instead of referencing the USB VCP virtual communication port in the code, UART was used. PuTTY was used to run all flashed files.
-2) For untethered testing, make sure to switch the turn of the motor driver board first, disconnect the USB cable, and move the jumper over to the E5V position. After turning on the motor driver board and pressing the blue reset button 1-3 times, Romi should begin its pre-programmed sequence. 
+2) For untethered testing, make sure to switch the turn of the motor driver board first, disconnect the USB cable, and move the jumper over to the E5V position. After turning on the motor driver board and pressing the blue reset button 1-3 times, Romi should begin its pre-programmed sequence.
+3) All files and commands are for MacOS. 
+
+# Hardware Setup 
+The tested platform consists of a differential-drive Romi chassis with wheel encoders and motor drivers, a Nucleo-L476RG running MicroPython, a line-sensor array, a BNO055 IMU, and an ultrasonic sensor. The blue Nucleo button initiates the automatic run. A USB data connection is used to upload files and inspect serial output; the course run is performed untethered.
+
+The wiring diagram and pin table document the connections used for this robot. Before running another robot, verify motor polarity, encoder channels and signs, line-sensor channel order, IMU mounting and I²C wiring, ultrasonic wiring, power, and common ground.
+
+# Software and dependencies 
+The application requires the tested Nucleo MicroPython firmware, board-specific modules such as pyb, the cooperative scheduler cotask, and any additional modules imported by the final source, including ulab where applicable. The host computer uses Python, mpremote, and a compatible mpy-cross compiler.
+
+The exact scheduler source used on the tested robot remains to be identified. Although cotask was importable on the board, it was not available as a readable root-level source file during the check. The scheduler from another project has not been verified as identical.
+
+# Building and starting 
+Use the following commands to update and flash the taskline and mission3 modules. Replace 2103 with the USB port identified on the computer. The commands update the modules, NOT a complete fresh-board installation. The board contains compiled device-task modules, drivers, and calibration files. The first two commands are necessary to bypass the memory allocation error. 
+
+mpy-cross -O3 -o mission3_compiled.mpy mission3.py
+mpy-cross -O3 -o taskline_compiled.mpy taskline.py
+
+mpremote connect /dev/cu.usbmodem2103 fs cp mission3_compiled.mpy :mission3_compiled.mpy
+mpremote connect /dev/cu.usbmodem2103 fs cp taskline_compiled.mpy :taskline_compiled.mpy
+
+# Operation 
+Place Romi consistently at CP0, disconnect the USB data cable, and press the blue button. In the supplied user-task implementation, the debounced button press requests command 0, which starts the automatic sequence. Command 1 runs the garage sequence as a standalone test; it does not initiate the complete automatic run.
+
+# Conclusion and Results
+The final system combined reflectance-based line following, encoder-based wheel control and distance estimation, BNO055 heading feedback, ultrasonic wall detection, and cooperative mission sequencing. The published practice table records seven full-course runs with times ranging from 1:34 to 1:47, demonstrating that the integrated system could complete the course repeatedly under the recorded conditions.
+
+A demonstration-day run is listed at 1:30 with the cup inside the dotted circle and no penalties. The table notes that this was a second attempt following a battery-related failure; the official scoring designation should match the instructor’s record and shared timing spreadsheet.
+
+Testing showed that initial placement, battery condition, wheel slip, line reacquisition, and scheduler timing affected repeatability. In particular, CP7 was estimated from encoder travel after CP5 rather than confirmed as an absolute position, so variations in line pickup or wheel motion could shift the estimated turn location.
+
