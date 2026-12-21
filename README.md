@@ -107,24 +107,27 @@ The exact order and settings should be checked against the final version on the 
 <img width="987" height="1307" alt="image" src="https://github.com/user-attachments/assets/99d601a3-246b-427f-82b3-a6d072adc7b5" />
 **Figure 3.** Wiring Diagram. 
 
-# Table 1. Motors and Encoders 
-| Component | Component label | Nucleo pin |
-|---|---|---|
-| Left motor driver | PWM | **PA8** |
-| Left motor driver | DIR | **PB5** |
-| Left motor driver | nSLEEP | **PB10** |
-| Right motor driver | PWM | **PA10** |
-| Right motor driver | DIR | **PB4** |
-| Right motor driver | nSLEEP | **PB3** |
-| Left encoder | Channel A | **PC6** |
-| Left encoder | Channel B | **PC7** |
-| Right encoder | Channel A | **PB6** |
-| Right encoder | Channel B | **PB7** |
+### Table 1. Motors and Encoders
 
-# Table 2. Line sensor 
-The 13-channel Polulu QTR-HD-13A line sensor uses the following mapping: 
+| Component | Component label | Nucleo pin |
+| --- | --- | --- |
+| Left motor driver | PWM | PA8 |
+| Left motor driver | DIR | PB5 |
+| Left motor driver | nSLEEP | PB10 |
+| Right motor driver | PWM | PA10 |
+| Right motor driver | DIR | PB4 |
+| Right motor driver | nSLEEP | PB3 |
+| Left encoder | Channel A | PC6 |
+| Left encoder | Channel B | PC7 |
+| Right encoder | Channel A | PB6 |
+| Right encoder | Channel B | PB7 |
+
+### Table 2. Line Sensor
+
+The 13-channel Pololu QTR-HD-13A line sensor uses the following mapping:
+
 | Sensor channel | Nucleo pin | Sensor channel | Nucleo pin |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | PA0 | 8 | PA6 |
 | 2 | PA1 | 9 | PA5 |
 | 3 | PA4 | 10 | PC2 |
@@ -133,7 +136,8 @@ The 13-channel Polulu QTR-HD-13A line sensor uses the following mapping:
 | 6 | PC0 | 13 | PC5 |
 | 7 | PA7 |  |  |
 
-# Table 3. BNO055 IMU Sensor 
+### Table 3. BNO055 IMU Sensor 
+
 | IMU pin | Nucleo connection |
 |---|---|
 | SCL | **PB13** |
@@ -142,7 +146,8 @@ The 13-channel Polulu QTR-HD-13A line sensor uses the following mapping:
 | VIN | 3V3 | 
 | RST | Left unconnected | 
 
-# Table 4. Ultrasonic sensor 
+### Table 4. Ultrasonic sensor 
+
 | Ultrasonic signal | Nucleo pin |
 |---|---|
 | TRIG | **PC8** |
@@ -154,7 +159,8 @@ The 13-channel Polulu QTR-HD-13A line sensor uses the following mapping:
 
 The software is organized as cooperative tasks. Each task performs a portion of its work and yields so that the scheduler can run other ready tasks. Shared variables and requests allow the tasks to exchange information without combining the entire project into one blocking program.
 
-**Table 5.** Tasks and Responsibilities
+### Table 5. Tasks and Responsibilities
+
 | Task or module | Responsibility |
 | --- | --- |
 | User task | Handles user commands and the start/stop interface. |
@@ -170,7 +176,8 @@ A typical control path is: **sensor readings → maneuver/state decision → lef
 
 ## Source-File Guide 
 The editable Line and mission sources are taskline.py and mission3.py. The supplied main.py imports taskline_compiled, and the Line task imports mission3_compiled; therefore, those sources must be compiled to the corresponding .mpy module names for the documented deployment. The tested board also contained compiled device-task modules. The older taskmission.py, taskmotor.py, and taskuser.py should not be assumed to be the files used at runtime simply because they are present in the repository.
-# Table 6. File Guide 
+### Table 6. File Guide 
+
 | File | Purpose |
 |---|---|
 | `main.py` | Entry point; creates the hardware interfaces, shared data, and scheduled tasks, then runs the scheduler. |
@@ -293,7 +300,8 @@ The project also encountered **MicroPython memory limits** during initialization
 
 [Embed the official demonstration video here or provide a direct link. Include the date and a short description of what the viewer should observe.]
 
-**Table 6.** Trial Results 
+### Table 7. Trial Results 
+
 | Run | Date / video | Outcome | Recorded time | Observations and penalties |
 | --- | --- | --- | --- | --- |
 | Official demonstration | 12/18 / [Official Demo Video](https://youtube.com/shorts/UUqvkD3PhsI) | Completed entire track | 1:30| No penalties, cup inside dotted circle. First trial during demo day failed due to batteries. This is the second attempt on demo day. |
