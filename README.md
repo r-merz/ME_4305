@@ -32,7 +32,7 @@ This repo includes the full codebase, circuit diagrams, state machine logic, and
 * Using Our Code
 * Conclusion and Results
 
-<img width="2026" height="1580" alt="image" src="https://github.com/user-attachments/assets/54c8b5c8-ca80-450b-a005-e377b68c80f9" />
+<img width="998" height="1194" alt="image" src="https://github.com/user-attachments/assets/b2315b38-9498-4590-9e16-1c6421a50aaf" />
 **Figure 1** Completed Romi with STM32 Nucleo microcontroller, ShoeOfBrian, motor driver, Arduino UNO HC-SR04 ultrasonic sensor, QTR line sensor, and IMU sensor. 
 
 ## Required Parts and Materials 
