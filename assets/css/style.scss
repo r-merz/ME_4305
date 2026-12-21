@@ -23,3 +23,32 @@ section img {
   height: auto;
   margin: 1.5rem auto;
 }
+
+/* Portfolio tables */
+section table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+}
+
+section th,
+section td {
+  border: 1px solid #d0d0d0;
+  padding: 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+section th {
+  background-color: #f2f2f2;
+}
+
+section tr:nth-child(even) {
+  background-color: #fafafa;
+}
+
+/* Allow wide tables to scroll on smaller screens. */
+section table {
+  display: block;
+  overflow-x: auto;
+}
