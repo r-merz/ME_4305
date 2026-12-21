@@ -3,11 +3,23 @@
 
 @import "{{ site.theme }}";
 
-/* Keep portfolio images within the page and preserve proportions. */
+/* Give the portfolio more room on larger screens. */
+@media screen and (min-width: 961px) {
+  .wrapper {
+    width: 94%;
+    max-width: 1280px;
+  }
+
+  section {
+    width: calc(100% - 310px);
+  }
+}
+
+/* Keep images within the page without distorting them. */
 section img {
   display: block;
-  max-width: min(100%, 700px);
   width: auto;
+  max-width: 100%;
   height: auto;
-  margin: 1rem auto;
+  margin: 1.5rem auto;
 }
