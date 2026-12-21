@@ -6,14 +6,20 @@
 
 ## Project overview
 
-Welcome to the ME 4305 Final Term Project repo! My name is Mercy Rangel-Lopez, and this project documents my journey in designing, building, and programming an autonomous Romi robot for a time-tiral challenge. For the ME 4305 term project, I programmed a Romi mobile robot to complete an autonomous course involving line following, a garage maneuver, cup placement, a circular loop, and a final reverse maneuver. Romi used feedback from a line-sensor array, wheel encoders, an inertial measurement unit (IMU), and an ultrasonic sensor to navigate the course. The robot ran MicroPython on a Nucleo microcontroller and used a cooperative task scheduler to coordinate sensing, decision-making, and motor control.
+Welcome to the ME 4305 Final Term Project repo! My name is Mercy Rangel-Lopez, a 4th-year mechanical engineering student with a concentration in mechatronics, and this project documents my journey in designing, building, and programming an autonomous Polulu Romi robot for a time-tiral challenge. For the ME 4305 term project, I programmed a Romi mobile robot to complete an autonomous course involving line following, a garage maneuver, cup placement, a circular loop, and a final reverse maneuver. Romi used feedback from a line-sensor array, wheel encoders, an inertial measurement unit (IMU), and an ultrasonic sensor to navigate the course. The robot ran MicroPython on a Nucleo microcontroller and used a cooperative task scheduler to coordinate sensing, decision-making, and motor control.
 
-The objective was to complete the course reliably and accurately while reducing the total run time. The course required Romi to respond to both continuous sensor information and discrete events, including detecting a line, reaching a travel distance, completing a turn, and identifying when to transition to the next maneuver.
+The objective was to complete the course reliably and accurately while reducing the total run time. The course required Romi to respond to both continuous sensor information and discrete events, including detecting a line, reaching a travel distance, completing a turn, and identifying when to transition to the next maneuver. Romi integrates multiple subsystems, including: 
+
+- **Motor and Encoder Drivers** for precise wheel control and odometry. 
+- **IR Sensor Array** for line following with calibrated readings. 
+- **Ultrasonic Sensor** to prevent collision with the garage wall.
+- **Closed-Loop Control** using a P-based system for quick, smooth movement along the game path.
+- **Task-Based Multitasking** for efficient coordination between system components. 
 
 This repo includes the full codebase, circuit diagrams, state machine logic, and test results. Below you will find a structured breakdown of my implementation, challenges, and optimizations. 
 
 ## Table of Contents
-* Required Parts and Materials
+* [Required Parts and Materials](
 * Miscallaneous Components
 * Tools Required
 * Romi Assembly
@@ -32,7 +38,8 @@ This repo includes the full codebase, circuit diagrams, state machine logic, and
 * Using Our Code
 * Conclusion and Results
 
-<img width="998" height="1194" alt="image" src="https://github.com/user-attachments/assets/b2315b38-9498-4590-9e16-1c6421a50aaf" />
+<img width="998" height="1194" alt="image" src="https://github.com/user-attachments/assets/b2315b38-9498-4590-9e16-1c6421a50aaf" /> 
+
 **Figure 1** Completed Romi with STM32 Nucleo microcontroller, ShoeOfBrian, motor driver, Arduino UNO HC-SR04 ultrasonic sensor, QTR line sensor, and IMU sensor. 
 
 ## Required Parts and Materials 
@@ -104,6 +111,7 @@ The exact order and settings should be checked against the final version on the 
 | Ultrasonic sensor | Measures distance to the garage wall during the garage sequence. |
 | Motor drivers | Apply commands from the wheel controllers to the motors. |
 
+## Wiring Diagram
 <img width="987" height="1307" alt="image" src="https://github.com/user-attachments/assets/99d601a3-246b-427f-82b3-a6d072adc7b5" />
 **Figure 3.** Wiring Diagram. 
 
@@ -155,6 +163,12 @@ The 13-channel Pololu QTR-HD-13A line sensor uses the following mapping:
 | VIN | 5V | 
 |GND | GND | 
 
+## The Challenge
+
+## What's Unique about Our Design? 
+
+## Sytem Overview
+
 ## Software architecture
 
 The software is organized as cooperative tasks. Each task performs a portion of its work and yields so that the scheduler can run other ready tasks. Shared variables and requests allow the tasks to exchange information without combining the entire project into one blocking program.
@@ -171,6 +185,7 @@ The software is organized as cooperative tasks. Each task performs a portion of 
 
 A typical control path is: **sensor readings → maneuver/state decision → left and right wheel-speed requests → motor velocity controllers → motor drivers and wheels**. Encoder feedback closes the wheel-speed loops, while line and heading measurements provide higher-level feedback for navigation.
 
+## Task Diagram 
 <img width="2407" height="1560" alt="image" src="https://github.com/user-attachments/assets/96c810f2-d060-4f30-9e96-add6802b5405" />
 **Figure 4.** Finalized cooperative task diagram for autonomous Romi robt, showing how the shared data or requests between tasks and list each task's actual period and priority from the final program. Rectangles represent tasks, and arrows carry the names and types of shared data from producer to consumer. The arros show the main automatic-run data flow. The shared values are entries in Python dictionaries. The user and mission tasks initiate and coordinate maneuvers through shared dictionaries. The line task combines sensor and mission information to request wheel speeds, while the motor tasks regulate each wheel and report encoder feedback. Periods are nominal scheduler periods, and actual execution intervals depend on task execution and yielding. Mission priority 4 comes from the runtime profile after fixing scheduling delays, while main has a priority of 1. Mission3_step runs as part of the line task and is not a separately scheduled task. 
 
@@ -203,12 +218,18 @@ The navigation logic advances through states instead of treating the full course
 
 Timeouts and line-loss checks provide ways to stop or recover when an expected event does not occur. These checks are important because a distance estimate or a sensor reading may be incorrect if the wheels slip, the line is missed, or lighting and battery conditions change.
 
+## Finite State Machines (FSMs)
+
+## Closed-Loop Task FSM 
+
 <img width="2080" height="1338" alt="image" src="https://github.com/user-attachments/assets/6fe7396e-c0f8-4b68-bca7-9334dc5e0360" />
 **Figure 5** TaskMotor FSM. WAIT waits for a following command or wheel-test request. FOLLOW reads encoder, calculculates wheel velocity, and updates motor effort using line_setpoint_rad_s. TEST runs the requested motor test and records its measurements. Line following condition takes precedence over a test request in WAIT. The arrows into WAIT describe the software's return to its waiting state and does not mean the program restarts after shutdown. 
 
+## TaskMission FSM
 <img width="1882" height="1414" alt="image" src="https://github.com/user-attachments/assets/2fc52c89-0428-4831-849a-91183bf63863" />
 **Figure 6** TaskMission FSM with automatic and manual transitons for the automatic run specifically. This task coordinates the overall sequence by sending requests to TaskLine and checking when each maneuver finishes. WAIT_AUTO_PUSH and RUN_AUTO_PUSH is for a separate cup-push path, while WAIT_FOR_ONE is for manual sequencing. 
 
+## TaskLine / MasterMind FSM 
 <img width="1866" height="1370" alt="image" src="https://github.com/user-attachments/assets/55eb651d-c171-4d2e-84a8-02274d738ea8" />
 **Figure 7** TaskLine FSM. For the initial line and lane change branch, as represented in black, for any active state, stop request or shutdown / stop maneuver and return to WAIT. WAIT waits for a maneuver request. LANE_FOLLOW_START follows the initial line and monitors departure distance. LANE_DEPART steers away from the intial line, estimates lateral movement, and watches for white space. LANE_RETURN steers toward the parallel line and checks for valid line readings. LANE_FOLLOW_TARGET follows the acquired line toward the estimated location of CP2. The full run starts the departure after an estimated 0.25m of travel. The standalone lane-change test instead uses a time delay. 
 
@@ -225,6 +246,7 @@ MISSION4_LINE_FOLLOW travels toward the loop using encoder distance and heading 
 <img width="2130" height="732" alt="image" src="https://github.com/user-attachments/assets/9eb0beb8-2cbf-4809-b41a-ecd26991a8ed" />
 MISSION4_EXIT_SEARCH uses IMU heading to align Romi for the loop exit. MISSION4_GAP_CROSS causes Romi to drive across the gap while holding the heading and looking for the CP5 exit lline. The exit line is not found by normal distance limit. Instead, Romi performs the configured IMU turn, then searches forward for up to one square. If the line is confirmed, MISSION4_EXIT_FOLLOW is entered. Otherwise, Romi stops and reports MISSION4_CP5_RECOVERY_LINE_NOT_FOUND. Recovery uses internal phases within MISSION4_GAP_CROSS. In MISSION4_EXIT_FOLLOW, Romi follows the exit and slalom, estimating distance from the CP5 line pickup. MISSION4_RIGHT_SEARCH, Romi searches for a lost line by sweeping in one direction and then the other. MISSION4_CP7_TURN, Romi turns CW while monitoring the IMU heading change. MISSION4_FINISH_REVERSE, Romi reverses toward CP8 using encoder distance and heading correction. The same usual fault note for applicable timeouts, stopped motors, and wrong turn direction applies. The CP7 angle, CP5 recovery direction, and distance threshold were tuned. 
 
+## Ultrasonic Sensor Task FSM 
 <img width="1878" height="1206" alt="image" src="https://github.com/user-attachments/assets/0d5b1afe-078a-4320-a29a-624dd927757d" />
 **Figure 8** Ultrasonic task FSM, which supports garage-wall approach and uses a waiting flag instead of named self.state value, making this a behavioral FSM. READY waits until it is time to send another ultrasonic triger. WAIT_FOR_ECHO waits for the echo interrupt to record the pulse. Note: Interrupt callback - while waiting is true, the echo interrupt records the rising-edge time and then the falling-edge time. The scheduled ultrasonic task copies those timestamps with interrupts briefly disabled and calculates the pulse duration. The ultrasonic task runs at a period of 10ms and a priority of 4. The echo callback is asynchronous and is not a separate scheduled task. The 80ms interval is measured from the previous trigger. 
 
@@ -282,6 +304,11 @@ The output is limited to the allowed range. The controller conditionally updates
 
 <img width="3140" height="1580" alt="image" src="https://github.com/user-attachments/assets/a542ea4b-47f8-4e21-86c6-c6d8304de570" />
 **Figure 11** IMU heading-hold controller block diagram with both wheel controllers and encoder-feedback loops, used during straight driving and turns. Romi maintains a selected heading during straight segments, including the garage approach and cup reversal. Romi's IMU-controlled turns use separate state logic that compares a heading change with a turn target and commands a turn until a target is reached. Heading hold helps Romi maintain the heading it was given. It does not by itself correct a sideways offset from a line or guarantee that the initial heading was aligned with the track. Romi compares a stored target heading with the current BNO055 heading and adjusts the two wheel-speed requests. A bounded correction adjusts the left and right wheel-speed requests, while the inner, independent encoder-feedback controllers regulate both wheel individual speeds as Romi maintains the selected heading. 
+
+## IR Centroid and PID Calculations and Explanation 
+
+## Kinematics of the Romi Robot 
+
 
 ## Testing, tuning, and troubleshooting
 
