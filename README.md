@@ -2,7 +2,7 @@
 
 **Mercy Rangel-Lopez** | ME 4305 | Fall 2026
 
-[ME 4305 Project Portfolio](https://r-merz.github.io/ME_4305/) | [Project Repo](https://github.com/r-merz/ME_4305) | [Official demo video](https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FME4305_Romi_DemoDay.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQo7UsT7M3S9Sb1YhwPnluWBEgUDhmKtXALd7XHDPielh3mDvQ) | [Additional trials: add links]
+[ME 4305 Project Portfolio](https://r-merz.github.io/ME_4305/) | [Project Repo](https://github.com/r-merz/ME_4305) | [Official demo video](https://cpslo-my.sharepoint.com/:v:/r/personal/mrangell_calpoly_edu/_layouts/15/stream.aspx?id=%2Fpersonal%2Fmrangell_calpoly_edu%2FDocuments%2Fme%204305%2FFinal%20Term%20Project%20Videos%2FME4305_Romi_DemoDay.mp4&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D&share=cQo7UsT7M3S9Sb1YhwPnluWBEgUDhmKtXALd7XHDPielh3mDvQ) |
 
 ## Project overview
 
@@ -251,7 +251,8 @@ The output is limited to the allowed range. The controller conditionally updates
 <img width="2985" height="1580" alt="image" src="https://github.com/user-attachments/assets/e6232053-7afb-49e7-89e7-801510a5d6a8" />
 **Figure 10** Line-following and wheel-speed control block diagram showing the line controller, requested wheel speeds, the two wheel controls, motors, encoders, and sensor feedback for left and right wheels. The line sensor estimates the line centroid, and the line controller adjusts the left and right wheel-speed requests around a base speed. Each motor task compares its requested speed with encoder-based velocity feedback and updates motor effort. The line controller converts the signed centroid into a steering correction. The mixer combines correction with the base speed to produce a request for each wheel. Each wheel controller compares its request with encoder-measured speed and commands its motor. The two motors move Romi, changing what the line sensor measures and closing the outer loop. This shows the normal encoder-measured velocity mode. The wheel controllers are P controllers, although PI control is supported. 
 
-**Figure 11** IMU heading-control path block diagram, used during straight driving and turns. 
+<img width="3140" height="1580" alt="image" src="https://github.com/user-attachments/assets/a542ea4b-47f8-4e21-86c6-c6d8304de570" />
+**Figure 11** IMU heading-hold controller block diagram with both wheel controllers and encoder-feedback loops, used during straight driving and turns. Romi maintains a selected heading during straight segments, including the garage approach and cup reversal. Romi's IMU-controlled turns use separate state logic that compares a heading change with a turn target and commands a turn until a target is reached. Heading hold helps Romi maintain the heading it was given. It does not by itself correct a sideways offset from a line or guarantee that the initial heading was aligned with the track. Romi compares a stored target heading with the current BNO055 heading and adjusts the two wheel-speed requests. A bounded correction adjusts the left and right wheel-speed requests, while the inner, independent encoder-feedback controllers regulate both wheel individual speeds as Romi maintains the selected heading. 
 
 ## Testing, tuning, and troubleshooting
 
