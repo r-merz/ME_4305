@@ -45,17 +45,18 @@ This repo includes the full **codebase, circuit diagrams, state machine logic,**
 **Figure 1** Completed Romi with STM32 Nucleo microcontroller, ShoeOfBrian, motor driver, Arduino UNO HC-SR04 ultrasonic sensor, QTR line sensor, and IMU sensor. 
 
 ## Required Parts and Materials 
-| Quantity | Item | Purchase Link |
-| --- | --- | ---|  
-| 1x | 120pcs 20cm Dupont Ribbon | |
-| 6x | NiMH AA Batteries | | 
-| 2x | 1x6 Pin Dupont Housing | | 
-| 2x | 2x6 Pin Dupont Housing | | 
-| 2x | 2x13 Pin Dupont Housing | | 
-| 1x | HC-SR04 Ultrasonic Sensor | | 
-| 1x | IR Reflectance Sensors | | 
-| 1x | USB-Mini-B to USB-C Cable or USB-A to USB-Mini B Cable | 
-| 1x| USB-C to USB Adapter (optional) | | 
+| Quantity | Item |
+| --- | --- |
+| 1x | [120pcs 20cm Dupont Ribbon](https://www.amazon.com/dp/B07GCY6CH7) | 
+| 1x | [NiMH AA Battery Charger](https://www.amazon.com/dp/B00JHKSLM8) | 
+| 6x |[NiMH AA Batteries ](https://www.amazon.com/dp/B0D2JCY87L) | 
+| 2x | [1x6 Pin Dupont Housing](https://www.pololu.com/product/1905) | 
+| 2x | [2x6 Pin Dupont Housing](https://www.pololu.com/product/1914) | 
+| 2x | [2x13 Pin Dupont Housing](https://www.pololu.com/product/1969) | 
+| 1x | [HC-SR04 Ultrasonic Sensor](amazon.com/WWZMDiB-HC-SR04-Ultrasonic-Distance-Measuring/dp/B0B1MJJLJP/ref=sr_1_3?crid=FVT69KONIBEH&dib=eyJ2IjoiMSJ9.SdiLh2whZEJH-Hm8SzELzVkeOD09VgsyXDvXuWH6ocPxuYdi3_Zsj-PHBvXk0dTCH6AsCKDNwToevI09x6ysKBIR4dBVBlqQlPmxGvMqZcLfIhr0qF8MmvCDz-SGLVPXQuhcL9zMsj1rB6bbUX0rk7-zzXQoJW3T8qeAl9WP5PsAGcc3m6UxOiI5gFgE00-FoIhzs1_2f29ZZxLc42kY3jM0yZ7WMuAzQpJVdt7CM1v24syWelvHp4uxod3Z8wcFnrB39l_TvCNShfshRG_tl0kKl1eor1Uc0ex2VT4Rli8.eAqbfsoLS9tIb-Tu47azeXLcbV5Ia9rRohqR4Vl2txk&dib_tag=se&keywords=hc+sr04&qid=1797831789&sprefix=hc+sr04+%2Caps%2C389&sr=8-3) | 
+| 1x | [IR Reflectance Sensors](https://www.pololu.com/category/123) | 
+| 1x | [USB-Mini-B to USB-C Cable or USB-A to USB-Mini B Cable](https://www.amazon.com/dp/B082F3M1HW)| 
+| 1x| USB-C to USB Adapter (optional) | 
 
 ## Miscellaneous Components 
 | Quantity | Component| 
@@ -116,7 +117,7 @@ The project also provided an opportunity to investigate a Bluetooth-based contro
 
 ## Course strategy and sequence
 <img width="2728" height="1016" alt="image" src="https://github.com/user-attachments/assets/e996ef9a-e592-4ce6-972c-b8d910c42f0a" />
-**Figure 2** Annotated track map. [Identify the garage, cross, cup, circular loop, CP5–CP8, and the directions of travel.]
+**Figure 2** Annotated track map. 
 
 Romi was started with the on-board button and ran the sequence automatically. The course was divided into smaller maneuvers so that the robot could use the sensing method best suited to each portion of the track.
 
@@ -239,6 +240,7 @@ A typical control path is: **sensor readings → maneuver/state decision → lef
 
 ## Source-File Guide 
 The editable Line and mission sources are taskline.py and mission3.py. The supplied main.py imports taskline_compiled, and the Line task imports mission3_compiled; therefore, those sources must be compiled to the corresponding .mpy module names for the documented deployment. The tested board also contained compiled device-task modules. The older taskmission.py, taskmotor.py, and taskuser.py should not be assumed to be the files used at runtime simply because they are present in the repository.
+
 ### Table 6. File Guide 
 
 | File | Purpose |
@@ -317,7 +319,7 @@ $$
 $$
 
 
-where \(x_i\) is the position of sensor element \(i\) and \(w_i\) is its line-detection weight. A centroid away from the desired sensor center indicates a lateral line-following error. If the sensor array does not detect enough line signal, the navigation logic treats the line as lost rather than relying on an invalid centroid.
+where $$(x_i\)$$ is the position of sensor element $$(i\)$$ and $$(w_i\)$$ is its line-detection weight. A centroid away from the desired sensor center indicates a lateral line-following error. If the sensor array does not detect enough line signal, the navigation logic treats the line as lost rather than relying on an invalid centroid.
 
 The line controller changes the requested wheel velocities based on that error. For the sign convention used in the supplied line-control code, the form is:
 
@@ -333,7 +335,7 @@ The common base speed moves Romi along the course, while the difference between 
 
 The IMU is used to measure a change in heading relative to a recorded starting heading. For a turn, Romi records its heading at the beginning of the maneuver and compares it with subsequent readings. Wrapping the difference keeps the angle comparison consistent around the heading boundary. During straight travel, the difference between the target and current heading can be used to adjust the left and right wheel-speed requests and reduce drift.
 
-Wheel encoders provide a travel estimate. For left and right wheel angular displacements \(\Delta\theta_L\) and \(\Delta\theta_R\), with effective wheel radius \(r\), the estimated distance along the robot's path is
+Wheel encoders provide a travel estimate. For left and right wheel angular displacements $$(\Delta\theta_L\)$$ and $$(\Delta\theta_R\)$$, with effective wheel radius $$(r\)$$, the estimated distance along the robot's path is
 
 $$
  d \approx \frac{r}{2}(\Delta\theta_L+\Delta\theta_R).
@@ -364,7 +366,7 @@ In the inspected code, line following is proportional, and the wheel-controller 
 ### Measuring line position
 The QTR-HD-13A sensor array uses 13 infrared reflectance sensors to measure the surface beneath Romi. Each channel produces a reading that is compared with previously recorded black and white calibration values.
 
-For sensor channel \(i\), the inspected driver calculates a normalized black-line weight using:
+For sensor channel $$(i\)$$, the inspected driver calculates a normalized black-line weight using:
 $$
 w_i =
 \operatorname{clip}
@@ -376,31 +378,31 @@ w_i =
 $$
 
 where:
-$$
-- \(r_i\) is the current sensor reading.
-- \(r_{i,\mathrm{white}}\) is the calibrated white-surface reading.
-- \(r_{i,\mathrm{black}}\) is the calibrated black-surface reading.
-- \(w_i\) is the normalized weight, limited to the range from 0 to 1.
-$$
+
+- $$(r_i\)$$ is the current sensor reading.
+- $$(r_{i,\mathrm{white}}\)$$ is the calibrated white-surface reading.
+- $$(r_{i,\mathrm{black}}\)$$ is the calibrated black-surface reading.
+- $$(w_i\)$$ is the normalized weight, limited to the range from 0 to 1.
+
 A larger weight indicates that the sensor is detecting a surface closer to its calibrated black reading. Because each channel is calibrated individually, the calculation helps account for differences between sensors.
 
 The line position, or centroid, is calculated as a weighted average of the sensor positions:
 $$
 x_c = \frac{\sum_{i=1}^{13} x_i w_i}{\sum_{i=1}^{13} w_i}
 $$
-Here, \(x_i\) is the lateral position of sensor \(i\), and \(x_c\) is the estimated line position relative to the center of the array. In the inspected driver, the sensor positions range from \(-24\) mm to \(+24\) mm in 4 mm increments.
+Here, $$(x_i\)$$ is the lateral position of sensor $$(i\)$$, and $$(x_c\)$$ is the estimated line position relative to the center of the array. In the inspected driver, the sensor positions range from $$(-24\)$$ mm to $$(+24\)$$ mm in 4 mm increments.
 
 If the total weight is zero, the centroid is undefined. The program can then treat the line as undetected and use the appropriate search or recovery behavior.
 
 ### Example centroid calculation
 Suppose three adjacent sensors have the following positions and normalized weights:
-$$
-Sensor position \(x_i\)	Weight \(w_i\)
-\(-4\) mm	0.2
-\(0\) mm	0.8
-\(+4\) mm	0.4
+
+Sensor position $$(x_i\)$$	Weight $$(w_i\)$$
+$$(-4\) mm	0.2$$
+$$(0\) mm	0.8$$
+$$(+4\) mm	0.4$$
 The estimated centroid is:
-\[
+$$
 x_c =
 \frac{(-4)(0.2)+(0)(0.8)+(4)(0.4)}
 {0.2+0.8+0.4}
@@ -424,10 +426,10 @@ $$
 \omega_{\mathrm{base}} - u_{\mathrm{line}}
 $$
 where:
-- \(K_{\mathrm{line}}\) is the proportional line-following gain.
-- \(\omega_{\mathrm{base}}\) is the requested base wheel speed.
-- \(\omega_{L,\mathrm{ref}}\) and \(\omega_{R,\mathrm{ref}}\) are the requested left and right wheel speeds.
-- \(u_{\mathrm{line}}\) is the differential correction.
+- $$(K_{\mathrm{line}}\)$$ is the proportional line-following gain.
+- $$(\omega_{\mathrm{base}}\)$$ is the requested base wheel speed.
+- $$(\omega_{L,\mathrm{ref}}\)$$ and $$(\omega_{R,\mathrm{ref}}\)$$ are the requested left and right wheel speeds.
+- $$(u_{\mathrm{line}}\)$$ is the differential correction.
 When the centroid moves away from the sensor center, the controller changes the wheel-speed requests in opposite directions. The resulting difference in wheel speeds causes Romi to steer toward the line.
 
 A larger gain produces a stronger correction for the same centroid error, but too much gain can cause oscillation or make the robot overshoot the line.
@@ -468,11 +470,11 @@ Romi uses differential drive: its motion depends on the velocities of its left a
 
 
 Let:
-- \(r\) = wheel radius.
-- \(b\) = distance between the centers of the left and right wheels.
-- \(\omega_L\), \(\omega_R\) = left and right wheel angular velocities.
-- \(v\) = forward velocity of the robot’s center.
-- \(\dot{\psi}\) = robot yaw rate.
+- $$(r\)$$ = wheel radius.
+- $$(b\)$$ = distance between the centers of the left and right wheels.
+- $$(\omega_L\)$$, $$(\omega_R\)$$ = left and right wheel angular velocities.
+- $$(v\)$$ = forward velocity of the robot’s center.
+- $$(\dot{\psi}\)$$ = robot yaw rate.
 The forward velocity is:
 $$
 v = \frac{r}{2}\left(\omega_R+\omega_L\right)
@@ -484,7 +486,7 @@ $$
 These equations describe the connection between individual wheel speeds and robot motion. The actual signs used in software depend on how the encoders, motors, and heading measurements are configured.
 
 ### Estimating distance from encoder motion
-If the wheel angular displacements over a maneuver are \(\Delta\theta_L\) and \(\Delta\theta_R\), an estimate of the robot’s forward displacement is:
+If the wheel angular displacements over a maneuver are $$(\Delta\theta_L\)$$ and $$(\Delta\theta_R\)$$, an estimate of the robot’s forward displacement is:
 $$
 \Delta s \approx
 \frac{r}{2}
@@ -494,7 +496,7 @@ $$
 $$
 This estimate is useful for fixed-distance portions of the mission, including segments where the line sensor cannot detect a line. Its accuracy depends on the wheel-radius estimate and assumes the wheels roll without significant slip.
 
-For example, if both wheels rotate by \(5\) radians and the wheel radius is \(0.035\) m, the estimated travel is:
+For example, if both wheels rotate by $$(5\)$$ radians and the wheel radius is $$(0.035\)$$ m, the estimated travel is:
 $$
 \Delta s =
 \frac{0.035}{2}(5+5)
@@ -521,8 +523,6 @@ The project also encountered **MicroPython memory limits** during initialization
 **Figure 12**Final scheduler profiling snapshot with reported periods, priorities, and largest observed update gaps. Add a plot or other measured evidence if available. Add a profiler snapshot from a representative run and explain the task periods, priorities, and observed motor-update gaps.
 
 ## Results and demonstration
-
-[Embed the official demonstration video here or provide a direct link. Include the date and a short description of what the viewer should observe.]
 
 ### Table 7. Trial Results 
 
@@ -601,5 +601,4 @@ Testing showed that initial placement, battery condition, wheel slip, line reacq
 
 - ME 4305 course materials and lab manuals by Professor Charlie Refvem.
 - [Nucleo-L476RG pinout reference](https://microcontrollerstech.com/nucleo-l476rg-pinout/).
-- [Add the source and attribution for the cooperative scheduler used.]
-- [Add any starter code, libraries, collaborators, and other resources used.]
+
