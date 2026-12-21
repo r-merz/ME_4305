@@ -540,7 +540,8 @@ Another challenge was **latency between mission stages**. Diagnostic messages sh
 The project also encountered **MicroPython memory limits** during initialization. Compiled modules were used as part of the deployed software arrangement. The final repository should identify which source files are compiled, how to rebuild them, and the MicroPython/`mpy-cross` versions used so that the deployed configuration can be reproduced.
 
 <img width="1064" height="304" alt="image" src="https://github.com/user-attachments/assets/c5acec20-3aa3-4a88-8eee-9fa892894aa6" />
-**Figure 12** Final scheduler profiling snapshot with reported periods, priorities, and largest observed update gaps. Add a plot or other measured evidence if available. Add a profiler snapshot from a representative run and explain the task periods, priorities, and observed motor-update gaps.
+
+**Figure 12.** Final scheduler profiling snapshot with reported periods, priorities, and largest observed update gaps. Add a plot or other measured evidence if available. Add a profiler snapshot from a representative run and explain the task periods, priorities, and observed motor-update gaps.
 
 ## Results and demonstration
 For the official demo, watch for: garage maneuver, cup placement, loop exit, and final reverse. Times and official result may not match instructor’s record since the first run on demo day had faulty batteries. The second run on the same day had better results with batteries replaced. 
